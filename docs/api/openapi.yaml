@@ -93,6 +93,14 @@ paths:
     get:
       summary: Inspect active RBAC role and capabilities
       responses: { "200": { description: RBAC capabilities } }
+  /api/auth/register:
+    post:
+      summary: Register a new user account with salted scrypt password and isolated workspace
+      responses:
+        "201": { description: Account and isolated workspace created }
+        "400": { description: Invalid input or weak password }
+        "409": { description: Email already registered }
+        "503": { description: PostgreSQL required for signup }
   /api/auth/session:
     get: { summary: Verify signed HttpOnly session cookie, responses: { "200": { description: Session state } } }
     post: { summary: Issue signed HttpOnly session cookie for demo role preview, responses: { "200": { description: Signed in } } }
