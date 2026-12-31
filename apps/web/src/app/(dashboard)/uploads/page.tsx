@@ -109,7 +109,7 @@ export default function UploadsPage() {
             </button>
             {confirmClear ? (
               <div className="inline-flex items-center gap-1.5">
-                <button onClick={() => { setConfirmClear(false); void triggerWorkspace("reset_empty"); }} disabled={busy} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-loss-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-loss-700">
+                <button onClick={() => { setConfirmClear(false); void triggerWorkspace("reset_empty"); }} disabled={busy} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800">
                   Confirm Clear
                 </button>
                 <button onClick={() => setConfirmClear(false)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">

@@ -109,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link href={item.href} onClick={() => setOpen(false)} className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${active ? "bg-brand-600/20 text-white ring-1 ring-brand-500/40" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"}`}>
                       <span className="flex items-center gap-2.5"><Icon className="h-4 w-4 shrink-0" />{t(item.labelEn, item.labelHi)}</span>
                       {item.tag && item.href !== "/leakage" && <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${item.tag === "Easy" ? "bg-brand-600/30 text-sky-300" : "bg-slate-800 text-slate-400"}`}>{item.tag}</span>}
-                      {item.href === "/leakage" && alertCount > 0 && <span className="rounded-full bg-loss-600 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">{alertCount}</span>}
+                      {item.href === "/leakage" && alertCount > 0 && <span className="rounded-full bg-red-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">{alertCount}</span>}
                     </Link>
                   </li>
                 );

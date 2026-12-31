@@ -18,7 +18,7 @@ const SLIDES = [
   },
   {
     icon: Languages,
-    color: "bg-profit-600",
+    color: "bg-emerald-700",
     titleEn: "Switch Between English & Hinglish Anytime",
     titleHi: "Jab Chahe English ya Hinglish Chuno",
     bodyEn: "Tap the 'EN / Hi' button in the top bar anytime to read every menu and KPI in friendly Hinglish. Tap any small (?) icon beside a number for a quick rupee example.",
@@ -38,7 +38,7 @@ const SLIDES = [
   },
   {
     icon: Wallet,
-    color: "bg-warn-600",
+    color: "bg-amber-800",
     titleEn: "Claim Back Overcharged Fees in 1 Click",
     titleHi: "Zyada Kati Fee 1 Click Mein Wapas Maango",
     bodyEn: "Go to Fees & Payouts, spot red Overcharged orders, and tap 'Claim Ticket' to copy a ready-to-send seller support email with exact Order ID and ₹ amount.",
@@ -121,7 +121,7 @@ export function QuickTourModal({ open, onClose }: { open: boolean; onClose: () =
                 {t("Next", "Aage")} <ArrowRight className="h-3.5 w-3.5" />
               </button>
             ) : (
-              <Link href="/uploads" onClick={onClose} className="inline-flex items-center gap-1 rounded-lg bg-profit-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-profit-700">
+              <Link href="/uploads" onClick={onClose} className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" /> {t("Let's Start!", "Chalo Shuru Karein")}
               </Link>
             )}
