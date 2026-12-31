@@ -9,6 +9,8 @@ export async function GET(req: NextRequest) {
     config,
     available_channels,
     computed_at: snapshot.computed_at,
+    period_start: snapshot.period_start,
+    period_end: snapshot.period_end,
     summary: snapshot.reconciliation_summary,
     rows: snapshot.reconciliation_rows,
   });
