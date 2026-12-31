@@ -58,11 +58,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/workspaces").then((r) => r.json()).then((d) => {
-      if (d.config) { setWorkspaceName(d.config.name); setIsDemo(Boolean(d.config.is_demo)); }
-    }).catch(() => undefined);
-    fetch("/api/alerts").then((r) => r.json()).then((d) => setAlertCount(d.unacknowledged_count ?? 0)).catch(() => undefined);
-    fetch("/api/auth/session").then((r) => r.json()).then((d) => { if (d.role) setActiveRole(String(d.role)); }).catch(() => undefined);
+    const ctrl = new AbortController();
+    const { signal } = ctrl;
+    void Promise.all([
+      fetch("/api/workspaces", { signal }).then((r) => r.json()).catch(() => null),
+      fetch("/api/alerts", { signal }).then((r) => r.json()).catch(() => null),
+      fetch("/api/auth/session", { signal }).then((r) => r.json()).catch(() => null),
+    ]).then(([ws, al, se]) => {
+      if (signal.aborted) return;
+      if (ws?.config) { setWorkspaceName(ws.config.name); setIsDemo(Boolean(ws.config.is_demo)); }
+      if (al) setAlertCount(al.unacknowledged_count ?? 0);
+      if (se?.role) setActiveRole(String(se.role));
+    });
+    return () => ctrl.abort();
   }, [pathname]);
 
   async function handleRefresh() {
