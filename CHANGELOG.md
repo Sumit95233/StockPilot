@@ -47,3 +47,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Live `/api/analytics/rto-risk` endpoint + **COD vs Prepaid RTO Risk Matrix** table on `/leakage`.
 - Live **Break-Even Price, Max CAC/Unit & Min ROAS** card inside `SkuDetailDrawer`.
 - Branded `error.tsx`, `not-found.tsx`, `robots.ts`, `sitemap.ts`, `docs/api/openapi.yaml`, `pilot-onboarding-playbook.md`, and `local-postgres-guide.md`.
+
+### Added (Wave 6 — Hardening, RBAC Enforcement, Contract Drift Guard & Scale Benchmark)
+- Enforced real HTTP `403 FORBIDDEN` RBAC via `requireWorkspaceAction` on mutating endpoints (`POST /api/uploads`, `PATCH/POST /api/workspaces`, `PATCH /api/alerts`) + live active role pill in `AppShell`.
+- Fixed PDF print layout in `AppShell` (`print:hidden` sidebar/header, `print:pl-0`) so `/reports/print` renders clean board-ready PDFs.
+- Propagated `?channel=...&from=...&to=...` filter slicing to `/api/reports/export`, `/api/analytics/leakage`, `/api/analytics/rto-risk`, and UI export buttons (maintaining `Dashboard == Export` even on filtered views).
+- Added `SkuCm3DivergingChart` (winners vs bleeders) on `/profitability`, dynamic `rto_alert_pct` threshold on Sales chart, and `Escape` close support on `SkuDetailDrawer`.
+- Added Python `reorder.py` (SME safety-stock & PO planner), `test_contract_drift.py` (SQL ↔ TS ↔ OpenAPI ↔ CSV drift guard), `benchmark_scale.py` (5,000-order benchmark), clear `.xlsx` web upload guidance, and `.github/dependabot.yml`.
