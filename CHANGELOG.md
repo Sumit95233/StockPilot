@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 13 — Full-App Speed, Dynamic Date Anchors, Error Resilience & Visual Polish)
+- Lazy-loaded Recharts via `next/dynamic` (`ssr: false` + skeleton fallbacks) across **`/profitability`**, **`/sales`**, **`/reconciliation`**, and **`/simulator`** (extracted `SimulatorBridgeChart` in `BreakdownCharts.tsx`), completing the lazy-chart optimization started on `/overview`.
+- Added **`ErrorState`** with 1-click **Retry** (`primitives.tsx`) and **`AbortController`** request cancellation on `/overview`, `/profitability`, `/sales`, `/reconciliation`, and `/simulator` so rapid filter switches never race and dropped mobile connections recover cleanly.
+- Fixed **`FilterBar` preset bug** for custom tenant date ranges by exposing `period_start`/`period_end` in `/api/reconciliation` and wiring dynamic `anchorDate={data.period_end}` on `/overview`, `/profitability`, `/sales`, `/reconciliation`, and `/reports`.
+- Added **inline CM3% mini margin bars** in the `/profitability` SKU table for instant visual scanning of winners vs bleeders.
+- Raised active pill and WhatsApp CTA contrast to WCAG AA (`bg-emerald-700`, `bg-red-700`, `bg-amber-800`) and added explicit `aria-label` attributes on all 5 `/simulator` sliders and search inputs in `/profitability`, `/reconciliation`, `/insights`, and `/leakage`.
+- Added 3 new Wave 13 regression tests (`apps/web/src/lib/engine/tests/wave13.test.mjs`, **36/36** web tests passing).
+
 ### Fixed (Wave 12 — Full-Site Audit: 75/75 Live Checks, Blob Hygiene & 100/100 Multi-Page A11y)
 - Cleaned 1 orphaned private Vercel Blob error report (`errors/93d7e8c3-.../rejected_rows.csv`) discovered by the 75-point production hygiene audit (`0` orphaned blobs, `0` orphaned test users).
 - Raised dark sidebar labels (`AppShell.tsx`) from `slate-500` (4.23:1) to WCAG AA `slate-400` (8.0:1) on `slate-950`.
