@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import type { ReconStatus, ReconciliationRow, ReconciliationSummary } from "@/types/stockpilot";
 import { formatChannel, formatINR } from "@/lib/format";
+import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { KpiCard, LoadingState, PageHeader, ReconBadge, SectionCard } from "@/components/ui/primitives";
 
 const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
@@ -17,15 +18,22 @@ const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
 ];
 
 export default function ReconciliationPage() {
-  const [data, setData] = useState<{ summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
+  const [data, setData] = useState<{ available_channels: string[]; summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
   const [tab, setTab] = useState<"ALL" | ReconStatus>("ALL");
+  const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  const [search, setSearch] = useState("");
 
-  useEffect(() => { fetch("/api/reconciliation").then((r) => r.json()).then(setData); }, []);
+  useEffect(() => { fetch(`/api/reconciliation${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
 
   const filtered = useMemo(() => {
     if (!data) return [];
-    return tab === "ALL" ? data.rows : data.rows.filter((r) => r.status === tab);
-  }, [data, tab]);
+    const q = search.trim().toLowerCase();
+    return data.rows.filter((r) => {
+      if (tab !== "ALL" && r.status !== tab) return false;
+      if (q && !`${r.order_id} ${r.settlement_id ?? ""} ${r.utr_reference}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [data, tab, search]);
 
   if (!data) return <LoadingState />;
   const s = data.summary;
@@ -43,6 +51,8 @@ export default function ReconciliationPage() {
         }
       />
 
+      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Overcharges" value={formatINR(s.total_overcharge_inr)} sublabel={`${s.overcharged_count} orders above tolerance`} tone="loss" />
         <KpiCard label="Net Fee Variance" value={formatINR(s.net_fee_variance)} sublabel={`Charged ${formatINR(s.total_charged_fee, true)} vs Exp ${formatINR(s.total_expected_fee, true)}`} tone={s.net_fee_variance > 0 ? "loss" : "profit"} />
@@ -54,7 +64,8 @@ export default function ReconciliationPage() {
         title="Order-Level Reconciliation Ledger"
         subtitle={`${s.matched_count} matched • ${s.refund_mismatch_count} refund mismatch • ${s.orphan_settlement_count} orphan payout`}
         action={
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="relative"><Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Order / UTR..." className="w-36 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" /></label>
             {TABS.map((t) => (
               <button
                 key={t.key}
