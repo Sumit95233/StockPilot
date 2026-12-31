@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 9 — Beginner-Friendly UX, Hinglish Easy Mode, Help Hub & Mobile Bottom Nav)
+- Added **`LanguageProvider`** (`apps/web/src/components/providers/LanguageProvider.tsx`) with persistent **`EN / Hinglish Easy Mode`** toggle in the top bar.
+- Added plain-language **`GLOSSARY`** (`apps/web/src/lib/glossary.ts`) covering 19 business/finance terms in both English and Hinglish with concrete `₹` examples.
+- Added accessible click-to-explain **`HelpTip`** (`apps/web/src/components/ui/HelpTip.tsx`) popovers wired directly into `KpiCard` (`primitives.tsx`) across `/overview`, `/sales`, `/profitability`, `/reconciliation`, `/inventory`, `/leakage`, and `/simulator`.
+- Added searchable **`/help` Guide & Glossary** page with 4-step Quick Start, category filters, FAQ, and quick action shortcuts.
+- Upgraded **`AppShell`** with plain-language nav labels, **mobile thumb-friendly bottom navigation bar** (5 core tabs), `Skip to main content` accessibility link, and recalculate feedback toast.
+- Added 1-click date presets (`All Dates`, `Last 7d`, `Last 14d`, `Last 30d`) to **`FilterBar`** and Hinglish search keywords (`munafa`, `nuksan`, `help`, `upload`, `fees`) to **`CommandPalette`**.
+- Added dismissible 3-step beginner guide on `/overview`, visual 3-step upload cards on `/uploads`, simple CM1→CM2→CM3 banner on `/profitability`, recoverable cash banner on `/reconciliation`, live outcome sentence on `/simulator`, stock reorder rule on `/inventory`, priority tip on `/leakage`, audience tags on `/reports`, helper hints on `/settings`, and friendly intro banner on `/login`.
+- Added 5 new Wave 9 contract tests (`apps/web/src/lib/engine/tests/wave9.test.mjs`, **23/23** web tests passing) and included `/help` in `scripts/smoke_live.py` (15 routes).
+
 ### Added (Wave 8 — Flagship Showcase, CA Audit Pack & Ops Command Center)
 - Revamped **`/welcome`** product showcase with live Health Score, recoverable overcharges KPI, clickable deep-links for all 5 Core Intelligence Areas, 6-step process, and production Security/DPDP trust strip (`Neon PostgreSQL 3-Zone`, `Private Blob + scrypt Auth`, `Exact Integer-Paise Math`, `DPDP Portability`).
 - Upgraded **`/reports/print`** into a full **CA & Board Audit Pack** with Health Score badge, Contribution Margin P&L bridge, Channel Breakdown, Reconciliation & Cash-Flow Audit (`Overcharged`, `Pending SLA`, `TCS/TDS`, `Bank Payout`), Top-10 SKU Unit Economics, Leakage Actions, and timestamped footer.
