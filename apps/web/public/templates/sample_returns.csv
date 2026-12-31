@@ -1,0 +1,11 @@
+return_id,order_id,order_item_id,return_date,channel,sku,return_type,quantity,refund_amount,reverse_shipping_cost,non_recoverable_fees,stock_condition,reason
+RET-1009,SP-AMA-1009,SP-AMA-1009-1,2026-12-05,amazon,KC-TOTE-JUT,rto,2,1098.00,85.00,32.00,damaged,COD refused at doorstep
+RET-1011,SP-MYN-1011,SP-MYN-1011-1,2026-12-08,myntra,KC-DUP-SLK,customer_return,1,1699.00,74.00,18.00,sellable,Size/colour mismatch
+RET-1015,SP-MYN-1015,SP-MYN-1015-1,2026-12-09,myntra,KC-SCARF-LIN,rto,1,689.08,85.00,32.00,sellable,COD refused at doorstep
+RET-1021,SP-AMA-1021,SP-AMA-1021-1,2026-12-12,amazon,KC-GIFT-BOX,rto,1,899.00,85.00,32.00,sellable,COD refused at doorstep
+RET-1023,SP-MYN-1023,SP-MYN-1023-1,2026-12-15,myntra,KC-SCARF-LIN,customer_return,1,749.00,74.00,18.00,damaged,Size/colour mismatch
+RET-1027,SP-MYN-1027,SP-MYN-1027-1,2026-12-16,myntra,KC-DUP-SLK,rto,2,3398.00,85.00,32.00,damaged,COD refused at doorstep
+RET-1035,SP-MYN-1035,SP-MYN-1035-1,2026-12-23,myntra,KC-DUP-SLK,customer_return,1,1563.08,74.00,18.00,sellable,Size/colour mismatch
+RET-1039,SP-MYN-1039,SP-MYN-1039-1,2026-12-23,myntra,KC-SCARF-LIN,rto,1,749.00,85.00,32.00,sellable,COD refused at doorstep
+RET-1045,SP-AMA-1045,SP-AMA-1045-1,2026-12-27,amazon,KC-GIFT-BOX,rto,2,1654.16,85.00,32.00,sellable,COD refused at doorstep
+RET-1049,SP-AMA-1049,SP-AMA-1049-1,2026-12-31,amazon,KC-TOTE-JUT,customer_return,1,549.00,74.00,18.00,sellable,Size/colour mismatch

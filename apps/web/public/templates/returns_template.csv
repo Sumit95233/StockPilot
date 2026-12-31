@@ -1,0 +1,1 @@
+return_id,order_id,order_item_id,return_date,channel,sku,return_type,quantity,refund_amount,reverse_shipping_cost,non_recoverable_fees,stock_condition,reason
