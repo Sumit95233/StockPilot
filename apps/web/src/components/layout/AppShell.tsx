@@ -99,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
         {NAV_GROUPS.map((group) => (
           <div key={group.labelEn} className="mb-5">
-            <div className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">{t(group.labelEn, group.labelHi)}</div>
+            <div className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{t(group.labelEn, group.labelHi)}</div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = pathname === item.href || (pathname === "/" && item.href === "/overview");
@@ -118,12 +118,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-slate-800 px-4 py-3.5 text-[11px] text-slate-500">
+      <div className="border-t border-slate-800 px-4 py-3.5 text-[11px] text-slate-400">
         <div className="flex items-center justify-between">
           <span>{t("Need help?", "Samajh nahi aaya?")}</span>
           <Link href="/help" onClick={() => setOpen(false)} className="rounded bg-slate-800 px-2 py-0.5 font-semibold text-sky-300 hover:bg-slate-700">{t("Open Guide", "Guide Kholo")}</Link>
         </div>
-        <p className="mt-2 leading-relaxed text-slate-500">{t("Spec v1.0 • Exact ₹ paise math", "Spec v1.0 • Ekdam sahi ₹ hisaab")}</p>
+        <p className="mt-2 leading-relaxed text-slate-400">{t("Spec v1.0 • Exact ₹ paise math", "Spec v1.0 • Ekdam sahi ₹ hisaab")}</p>
       </div>
     </div>
   );
