@@ -1,5 +1,6 @@
 import React from "react";
 import type { ReconStatus, Severity } from "@/types/stockpilot";
+import { HelpTip } from "./HelpTip";
 
 export function PageHeader({
   eyebrow,
@@ -61,12 +62,14 @@ export function KpiCard({
   sublabel,
   tone = "default",
   badge,
+  helpKey,
 }: {
   label: string;
   value: string;
   sublabel?: string;
   tone?: "default" | "profit" | "loss" | "warn" | "brand";
   badge?: string;
+  helpKey?: string;
 }) {
   const toneText = {
     default: "text-slate-900",
@@ -85,9 +88,9 @@ export function KpiCard({
   }[tone];
 
   return (
-    <div className={`overflow-hidden rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
+    <div className={`relative rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 text-xs font-medium text-slate-500">{label}</span>
+        <span className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500"><span className="truncate">{label}</span>{helpKey && <HelpTip termKey={helpKey} />}</span>
         {badge && (
           <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 xl:inline-flex">
             {badge}
