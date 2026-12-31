@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed (Wave 14 — Zero-Issue Form Hygiene, Negative INR Chart Ticks & Full-App Resilience)
+- Added **`formatINRTick()`** in `apps/web/src/lib/format.ts` and wired it across `AnalyticsCharts.tsx` and `BreakdownCharts.tsx` so negative rupee chart ticks render cleanly as `-₹6k` / `-₹9k` instead of `₹-6k` (and never `-₹0k`).
+- Added stable **`id` and `name` attributes** on all 15 previously unnamed form controls (`FilterBar` with `React.useId()`, `CommandPalette`, `/profitability`, `/reconciliation`, `/simulator` checkbox + 5 sliders, `/insights`, `/leakage`, and `/help`), eliminating browser DevTools form-field issues.
+- Extended **`AbortController` + `ErrorState` retry** across the remaining 7 dashboard routes (`/insights`, `/leakage`, `/inventory`, `/reports`, `/reports/print`, `/uploads`, `/settings`) — **12/12** dashboard routes now cancel stale requests and recover cleanly from failures.
+- Raised the remaining solid badge/CTA backgrounds to WCAG AA (`bg-emerald-700`, `bg-amber-800`, `bg-red-700`) in `AppShell.tsx`, `QuickTourModal.tsx`, and `uploads/page.tsx`.
+- Added 4 Wave 14 regression tests (`apps/web/src/lib/engine/tests/wave14.test.mjs`, **40/40** web tests passing).
+
 ### Added (Wave 13 — Full-App Speed, Dynamic Date Anchors, Error Resilience & Visual Polish)
 - Lazy-loaded Recharts via `next/dynamic` (`ssr: false` + skeleton fallbacks) across **`/profitability`**, **`/sales`**, **`/reconciliation`**, and **`/simulator`** (extracted `SimulatorBridgeChart` in `BreakdownCharts.tsx`), completing the lazy-chart optimization started on `/overview`.
 - Added **`ErrorState`** with 1-click **Retry** (`primitives.tsx`) and **`AbortController`** request cancellation on `/overview`, `/profitability`, `/sales`, `/reconciliation`, and `/simulator` so rapid filter switches never race and dropped mobile connections recover cleanly.

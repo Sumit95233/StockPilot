@@ -10,10 +10,10 @@
 
 ## Status
 
-**Live Production SaaS — Deployed & Verified (Wave 13)**
+**Live Production SaaS — Deployed & Verified (Wave 14)**
 
 - **Live App:** https://stockpilot-seven-ebon.vercel.app (Vercel Hobby, Mumbai `bom1`, **7/7** `/api/release-check` passing)
-- **Web App (`apps/web/`):** Next.js 15 + TypeScript + Tailwind + Recharts — **15 interactive pages** (incl. What-If Profit Simulator, Ask StockPilot, Help & Glossary `/help` with EN/Hinglish Easy Mode, Product Tour, Multi-Tenant Auth `/login` with Sign In / Create Account / Demo Role Preview, and Printable CA Report) + **19 API routes** (`42/42` built routes, `36/36` Node tests passing).
+- **Web App (`apps/web/`):** Next.js 15 + TypeScript + Tailwind + Recharts — **15 interactive pages** (incl. What-If Profit Simulator, Ask StockPilot, Help & Glossary `/help` with EN/Hinglish Easy Mode, Product Tour, Multi-Tenant Auth `/login` with Sign In / Create Account / Demo Role Preview, and Printable CA Report) + **19 API routes** (`42/42` built routes, `40/40` Node tests passing).
 - **Cloud Persistence & Auth:** Managed **Neon PostgreSQL** (`@neondatabase/serverless`, 3-zone schema + RLS, 20 tables across 5 schemas) + private **Vercel Blob** (`@vercel/blob`, `bom1`) + salted `crypto.scryptSync` password hashing with signed `HttpOnly` `Secure` session cookies.
 - **Data Engine (`services/data-engine/`):** Python exact `Decimal` pipeline (ingestion, validation, cleaning, mapping, reconciliation, CM1/CM2/CM3 profitability, GST, cohorts, rate cards, pricing, RTO analyzer, reorder planner, intelligence, exporters, CLI) — **31/31 tests passing** (incl. golden TC-01–TC-09 & API/DB/CSV contract drift guard) with exact parity vs TypeScript integer-paise engine.
 - **Database (`database/migrations/`):** Complete 3-zone PostgreSQL migrations (`0001_init_zones.sql`, `0002_rls_and_indexes.sql`, `0003_auth_and_state_cache.sql`) + demo seed (`001_demo_workspace.sql`) + `scripts/migrate_neon.mjs`.
