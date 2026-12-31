@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/order.schema.json",
+  "title": "OrderLine",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "channel",
+    "order_id",
+    "order_date",
+    "sku",
+    "quantity",
+    "gross_sales",
+    "status"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "amazon",
+        "flipkart",
+        "myntra",
+        "shopify",
+        "excel_billing",
+        "other"
+      ]
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "order_item_id": {
+      "type": "string"
+    },
+    "order_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payment_mode": {
+      "type": "string",
+      "enum": [
+        "prepaid",
+        "cod",
+        "unknown"
+      ]
+    },
+    "gross_sales": {
+      "type": "number",
+      "minimum": 0
+    },
+    "seller_discount": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "tax_amount": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "shipping_charged_to_customer": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "placed",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "rto",
+        "returned"
+      ]
+    },
+    "customer_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "is_new_customer": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string"
+    }
+  }
+}

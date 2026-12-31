@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/ad-spend.schema.json",
+  "title": "AdSpendRecord",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "spend_date",
+    "channel",
+    "ad_platform",
+    "spend_amount"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "spend_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "ad_platform": {
+      "type": "string",
+      "enum": [
+        "amazon_ads",
+        "flipkart_ads",
+        "myntra_ads",
+        "meta_ads",
+        "google_ads",
+        "other"
+      ]
+    },
+    "campaign_name": {
+      "type": "string"
+    },
+    "sku": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "spend_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "attributed_revenue": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "attributed_orders": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_customers_acquired": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "allocation_method": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "allocated"
+      ]
+    }
+  }
+}

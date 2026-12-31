@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/profitability-result.schema.json",
+  "title": "ProfitabilityResult",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "metric_version",
+    "run_id",
+    "period_start",
+    "period_end",
+    "net_sales",
+    "cm1",
+    "cm2",
+    "cm3"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "metric_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sku": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gross_sales": {
+      "type": "number"
+    },
+    "net_sales": {
+      "type": "number"
+    },
+    "cogs": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cm1": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cm2": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cm3": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rto_cod_impact": {
+      "type": "number"
+    },
+    "fee_variance": {
+      "type": "number"
+    },
+    "ad_spend": {
+      "type": "number"
+    },
+    "data_quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

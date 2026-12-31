@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/return.schema.json",
+  "title": "ReturnRecord",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "channel",
+    "return_id",
+    "order_id",
+    "sku",
+    "return_date",
+    "return_type",
+    "quantity"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "return_id": {
+      "type": "string"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "order_item_id": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "return_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "return_type": {
+      "type": "string",
+      "enum": [
+        "customer_return",
+        "rto",
+        "cancellation_refund"
+      ]
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "refund_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reverse_shipping_cost": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "stock_condition": {
+      "type": "string",
+      "enum": [
+        "sellable",
+        "damaged",
+        "lost",
+        "unknown"
+      ]
+    },
+    "non_recoverable_fees": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/settlement.schema.json",
+  "title": "SettlementRecord",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "channel",
+    "settlement_id",
+    "settlement_date",
+    "order_id",
+    "net_payout"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "settlement_id": {
+      "type": "string"
+    },
+    "settlement_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "order_item_id": {
+      "type": "string"
+    },
+    "gross_payment": {
+      "type": "number"
+    },
+    "marketplace_commission": {
+      "type": "number",
+      "default": 0
+    },
+    "fixed_closing_fee": {
+      "type": "number",
+      "default": 0
+    },
+    "collection_payment_fee": {
+      "type": "number",
+      "default": 0
+    },
+    "fulfilment_fee": {
+      "type": "number",
+      "default": 0
+    },
+    "shipping_fee": {
+      "type": "number",
+      "default": 0
+    },
+    "refund_deduction": {
+      "type": "number",
+      "default": 0
+    },
+    "tcs_tds_withholding": {
+      "type": "number",
+      "default": 0
+    },
+    "expected_total_fee": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "net_payout": {
+      "type": "number"
+    },
+    "utr_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
