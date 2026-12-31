@@ -39,6 +39,7 @@ export function FilterBar({
   anchorDate?: string;
 }) {
   const { t } = useLanguage();
+  const baseId = React.useId();
   const active = value.channel !== "all" || Boolean(value.from) || Boolean(value.to);
 
   const presets = [
@@ -55,6 +56,8 @@ export function FilterBar({
         {t("Filter:", "Dekhein:")}
       </div>
       <select
+        id={`${baseId}-channel`}
+        name="channel"
         aria-label="Filter by channel"
         value={value.channel}
         onChange={(e) => onChange({ ...value, channel: e.target.value })}
@@ -86,6 +89,8 @@ export function FilterBar({
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <input
+          id={`${baseId}-from`}
+          name="from_date"
           type="date"
           aria-label="From date"
           value={value.from}
@@ -94,6 +99,8 @@ export function FilterBar({
         />
         <span className="text-xs text-slate-600">to</span>
         <input
+          id={`${baseId}-to`}
+          name="to_date"
           type="date"
           aria-label="To date"
           value={value.to}

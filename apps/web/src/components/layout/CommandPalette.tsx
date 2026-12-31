@@ -53,7 +53,7 @@ export function CommandPalette() {
           <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
               <Search className="h-4 w-4 text-slate-400" />
-              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Type munafa, upload, fees, pdf, help..." className="flex-1 text-sm outline-none" />
+              <input id="command-palette-search" name="command_search" aria-label="Jump to page or search StockPilot" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Type munafa, upload, fees, pdf, help..." className="flex-1 text-sm outline-none" />
               <button onClick={() => setOpen(false)} aria-label="Close quick jump"><X className="h-4 w-4 text-slate-400 hover:text-slate-700" /></button>
             </div>
             <ul className="max-h-72 overflow-y-auto py-1">
