@@ -2,14 +2,33 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Lightbulb, Sparkles } from "lucide-react";
+import { Lightbulb, Send, Sparkles } from "lucide-react";
 import type { AnalyticsSnapshot, LeakageException } from "@/types/stockpilot";
 import { formatINR, formatPct } from "@/lib/format";
 import { LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
+interface AskResp { headline: string; detail: string; grounding: string; metrics: { label: string; value: string }[]; suggested_link: { href: string; label: string }; }
+const SAMPLE_PROMPTS = ["Kaunsa SKU loss mein hai?", "Which channel has highest RTO?", "Fee mismatch kitna hai?", "ROAS and CAC kaisa hai?", "Are any SKUs missing COGS?"];
+
 export default function InsightsPage() {
   const [data, setData] = useState<{ summary: AnalyticsSnapshot["summary"]; period_start: string; period_end: string; top_leakage: LeakageException[] } | null>(null);
+  const [q, setQ] = useState("");
+  const [answer, setAnswer] = useState<AskResp | null>(null);
+  const [asking, setAsking] = useState(false);
+
   useEffect(() => { fetch("/api/analytics/overview").then((r) => r.json()).then(setData); }, []);
+
+  async function ask(question: string) {
+    if (!question.trim()) return;
+    setAsking(true);
+    setQ(question);
+    try {
+      const res = await fetch("/api/insights/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+      if (res.ok) setAnswer(await res.json());
+    } finally {
+      setAsking(false);
+    }
+  }
   if (!data) return <LoadingState />;
 
   const s = data.summary;
@@ -27,6 +46,45 @@ export default function InsightsPage() {
           </Link>
         }
       />
+
+      <SectionCard title="Ask StockPilot (Grounded Q&A — Zero Hallucination)" subtitle="Ask in English or Hinglish; answers pull exact numbers from your Analytics Zone">
+        <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="flex gap-2">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="e.g., Kaunsa SKU loss mein hai? or Fee mismatch kitna hai?"
+            className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-600 focus:bg-white"
+          />
+          <button type="submit" disabled={asking} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+            <Send className="h-3.5 w-3.5" /> Ask
+          </button>
+        </form>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {SAMPLE_PROMPTS.map((p) => (
+            <button key={p} onClick={() => void ask(p)} className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">
+              {p}
+            </button>
+          ))}
+        </div>
+        {answer && (
+          <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50/70 p-4 text-xs">
+            <div className="text-sm font-semibold text-slate-900">{answer.headline}</div>
+            <p className="mt-1 leading-relaxed text-slate-700">{answer.detail}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {answer.metrics.map((m) => (
+                <div key={m.label} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-slate-200">
+                  <div className="text-[10px] text-slate-500">{m.label}</div>
+                  <div className="font-mono text-xs font-semibold text-slate-900">{m.value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+              <span>{answer.grounding}</span>
+              <Link href={answer.suggested_link.href} className="font-semibold text-brand-700 hover:underline">{answer.suggested_link.label} →</Link>
+            </div>
+          </div>
+        )}
+      </SectionCard>
 
       <SectionCard
         title="Weekly Profitability Digest Preview"
