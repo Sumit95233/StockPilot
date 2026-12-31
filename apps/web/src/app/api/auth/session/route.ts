@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
+import { getSessionSecret, resolveRequestRole, SESSION_COOKIE_NAME } from "@/lib/auth/guard";
 import { listPermissions, type WorkspaceRole } from "@/lib/auth/rbac";
-import { getSessionSecret, resolveRequestRole, SESSION_SESSION_COOKIE_NAME } from "@/lib/auth/guard";
 import { signSessionToken } from "@/lib/auth/session";
 import { getStore } from "@/lib/store";
 
