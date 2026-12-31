@@ -3,6 +3,7 @@
 import React from "react";
 import { Filter, X } from "lucide-react";
 import { formatChannel } from "@/lib/format";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export interface FilterState {
   channel: string;
@@ -19,22 +20,39 @@ export function buildFilterQuery(f: FilterState): string {
   return qs ? `?${qs}` : "";
 }
 
+function shiftDate(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
 export function FilterBar({
   value,
   channels,
   onChange,
+  anchorDate = "2026-12-28",
 }: {
   value: FilterState;
   channels: string[];
   onChange: (next: FilterState) => void;
+  anchorDate?: string;
 }) {
+  const { t } = useLanguage();
   const active = value.channel !== "all" || Boolean(value.from) || Boolean(value.to);
+
+  const presets = [
+    { label: t("All Dates", "Sab Din"), days: null },
+    { label: t("Last 7d", "7 Din"), days: 6 },
+    { label: t("Last 14d", "14 Din"), days: 13 },
+    { label: t("Last 30d", "30 Din"), days: 29 },
+  ];
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-card">
       <div className="flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-600">
         <Filter className="h-3.5 w-3.5 text-brand-600" />
-        Slice:
+        {t("Filter:", "Dekhein:")}
       </div>
       <select
         aria-label="Filter by channel"
@@ -42,32 +60,54 @@ export function FilterBar({
         onChange={(e) => onChange({ ...value, channel: e.target.value })}
         className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand-600"
       >
-        <option value="all">All Channels</option>
+        <option value="all">{t("All Channels", "Saare Channels")}</option>
         {channels.map((ch) => (
           <option key={ch} value={ch}>{formatChannel(ch)}</option>
         ))}
       </select>
-      <input
-        type="date"
-        aria-label="From date"
-        value={value.from}
-        onChange={(e) => onChange({ ...value, from: e.target.value })}
-        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
-      />
-      <span className="text-xs text-slate-400">to</span>
-      <input
-        type="date"
-        aria-label="To date"
-        value={value.to}
-        onChange={(e) => onChange({ ...value, to: e.target.value })}
-        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
-      />
+      <div className="flex flex-wrap items-center gap-1">
+        {presets.map((p) => {
+          const targetFrom = p.days === null ? "" : shiftDate(anchorDate, p.days);
+          const targetTo = p.days === null ? "" : anchorDate;
+          const isSelected = value.from === targetFrom && value.to === targetTo;
+          return (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => onChange({ ...value, from: targetFrom, to: targetTo })}
+              className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
+                isSelected ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <input
+          type="date"
+          aria-label="From date"
+          value={value.from}
+          onChange={(e) => onChange({ ...value, from: e.target.value })}
+          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
+        />
+        <span className="text-xs text-slate-400">to</span>
+        <input
+          type="date"
+          aria-label="To date"
+          value={value.to}
+          onChange={(e) => onChange({ ...value, to: e.target.value })}
+          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
+        />
+      </div>
       {active && (
         <button
+          type="button"
           onClick={() => onChange({ channel: "all", from: "", to: "" })}
           className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
         >
-          <X className="h-3 w-3" /> Clear
+          <X className="h-3 w-3" /> {t("Reset", "Hatao")}
         </button>
       )}
     </div>
