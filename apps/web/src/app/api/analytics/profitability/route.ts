@@ -1,16 +1,17 @@
-import { NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { NextRequest, NextResponse } from "next/server";
+import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const { config, snapshot, available_channels } = getFilteredSnapshot(parseSliceQuery(req.nextUrl.searchParams));
   return NextResponse.json({
-    config: s.config,
-    metric_version: s.snapshot.metric_version,
-    period_start: s.snapshot.period_start,
-    period_end: s.snapshot.period_end,
-    summary: s.snapshot.summary,
-    sku_profitability: s.snapshot.sku_profitability,
-    channel_profitability: s.snapshot.channel_profitability,
-    cac_metrics: s.snapshot.cac_metrics,
+    config,
+    available_channels,
+    metric_version: snapshot.metric_version,
+    period_start: snapshot.period_start,
+    period_end: snapshot.period_end,
+    summary: snapshot.summary,
+    sku_profitability: snapshot.sku_profitability,
+    channel_profitability: snapshot.channel_profitability,
+    cac_metrics: snapshot.cac_metrics,
   });
 }

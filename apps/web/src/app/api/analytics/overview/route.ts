@@ -1,19 +1,20 @@
-import { NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { NextRequest, NextResponse } from "next/server";
+import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const { config, snapshot, available_channels } = getFilteredSnapshot(parseSliceQuery(req.nextUrl.searchParams));
   return NextResponse.json({
-    config: s.config,
-    metric_version: s.snapshot.metric_version,
-    computed_at: s.snapshot.computed_at,
-    period_start: s.snapshot.period_start,
-    period_end: s.snapshot.period_end,
-    summary: s.snapshot.summary,
-    daily_trend: s.snapshot.daily_trend,
-    channel_profitability: s.snapshot.channel_profitability,
-    top_leakage: s.snapshot.leakage_exceptions.slice(0, 6),
-    cac_metrics: s.snapshot.cac_metrics,
-    reconciliation_summary: s.snapshot.reconciliation_summary,
+    config,
+    available_channels,
+    metric_version: snapshot.metric_version,
+    computed_at: snapshot.computed_at,
+    period_start: snapshot.period_start,
+    period_end: snapshot.period_end,
+    summary: snapshot.summary,
+    daily_trend: snapshot.daily_trend,
+    channel_profitability: snapshot.channel_profitability,
+    top_leakage: snapshot.leakage_exceptions.slice(0, 6),
+    cac_metrics: snapshot.cac_metrics,
+    reconciliation_summary: snapshot.reconciliation_summary,
   });
 }

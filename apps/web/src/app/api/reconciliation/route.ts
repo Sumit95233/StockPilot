@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { NextRequest, NextResponse } from "next/server";
+import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const { config, snapshot, available_channels } = getFilteredSnapshot(parseSliceQuery(req.nextUrl.searchParams));
   return NextResponse.json({
-    config: s.config,
-    computed_at: s.snapshot.computed_at,
-    summary: s.snapshot.reconciliation_summary,
-    rows: s.snapshot.reconciliation_rows,
+    config,
+    available_channels,
+    computed_at: snapshot.computed_at,
+    summary: snapshot.reconciliation_summary,
+    rows: snapshot.reconciliation_rows,
   });
 }
