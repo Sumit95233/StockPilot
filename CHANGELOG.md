@@ -32,3 +32,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Deterministic zero-hallucination **Ask StockPilot** business Q&A engine (`/api/insights/ask`) answering Hinglish/English owner questions directly from Analytics Zone data.
 - Interactive `Ctrl+K` `CommandPalette`, sortable SKU Profitability columns, `ChannelRtoChart`, `ReconStatusChart`, printable CA/Board PDF view (`/reports/print`), weekly digest `.txt` export, and DPDP JSON workspace backup export.
 - New docs: Hinglish Owner FAQ, Seller Channel Export Guide, Error Code Catalog, and India DPDP Act readiness checklist.
+
+### Added (Wave 4 — Flagship Demo & Pilot Polish)
+- Interactive **What-If Profit Simulator** (`/simulator`) with live sliders, 3 one-click strategy presets, auto-pause negative-CM3 SKUs toggle, and live Baseline vs Simulated CM3 impact bridge.
+- Indian marketplace fee **Rate-Card Estimator** (`rate_cards.py`) for Amazon, Flipkart, Myntra & Shopify + unit tests (22/22 Python tests passing).
+- Signed `HttpOnly` HMAC cookie session API (`/api/auth/session`) and interactive **Sign-In / RBAC Role Switcher** (`/login`).
+- Executive **Product Showcase Tour** (`/welcome`) presenting the 5 Core Areas, 6-Step Process, and live workspace metrics.
+- Zero-dependency Node unit test suite (`npm test`) wired into `StockPilot CI`.
