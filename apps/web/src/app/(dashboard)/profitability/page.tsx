@@ -8,6 +8,7 @@ import { ChannelComparisonChart } from "@/components/charts/AnalyticsCharts";
 import { SkuCm3DivergingChart } from "@/components/charts/BreakdownCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface ProfData {
@@ -19,6 +20,7 @@ interface ProfData {
 }
 
 export default function ProfitabilityPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<ProfData | null>(null);
   const [query, setQuery] = useState("");
   const [onlyProblem, setOnlyProblem] = useState(false);
@@ -56,7 +58,7 @@ export default function ProfitabilityPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Area 2 • Expense & Profit Analytics"
-        title="SKU Profitability & CM1 / CM2 / CM3"
+        title={t("True Profit per Product (CM1–CM3)", "Har Product Ka Asli Munafa (CM1–CM3)")}
         description="Product cost, shipping, packaging, platform fees, and ad spend — exact contribution margin per SKU and channel."
         actions={
           <a href={`/api/reports/export?type=sku${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
@@ -67,11 +69,19 @@ export default function ProfitabilityPage() {
 
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
 
+      <div className="rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-xs text-brand-950">
+        <strong>{t("Simple Formula:", "Aasaan Bhasha Mein:")}</strong>{" "}
+        {t(
+          "CM1 = after product cost • CM2 = after shipping & platform fees • CM3 = after ad spend (your REAL pocket profit!). Click any product row below for its full breakdown & minimum price.",
+          "CM1 = sirf samaan ki cost katke • CM2 = delivery & marketplace fee katke • CM3 = ads katke ASLI JEB KI BACHAT! Kisi bhi product pe click karo pura hisaab dekhne ke liye.",
+        )}
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Ad Spend" value={formatINR(cac.total_ad_spend)} sublabel={`Attributed Rev ${formatINR(cac.attributed_revenue, true)}`} tone="brand" />
-        <KpiCard label="ROAS" value={cac.roas !== null ? `${cac.roas.toFixed(2)}x` : "—"} sublabel={`CM2 Payback ${cac.cm2_payback_ratio !== null ? `${cac.cm2_payback_ratio.toFixed(2)}x` : "—"}`} tone={cac.cm2_payback_ratio !== null && cac.cm2_payback_ratio >= 1 ? "profit" : "loss"} />
-        <KpiCard label="CAC (Blended)" value={formatINR(cac.cac)} sublabel={`${cac.acquired_customers} acquired customers`} />
-        <KpiCard label="Negative-CM3 SKUs" value={String(s.negative_margin_sku_count)} sublabel={`${s.unmatched_sku_count} unmatched SKU missing COGS`} tone={s.negative_margin_sku_count > 0 ? "loss" : "profit"} />
+        <KpiCard label={t("ROAS (Ad Return)", "ROAS (Ads Return)")} helpKey="roas" value={cac.roas !== null ? `${cac.roas.toFixed(2)}x` : "—"} sublabel={`CM2 Payback ${cac.cm2_payback_ratio !== null ? `${cac.cm2_payback_ratio.toFixed(2)}x` : "—"}`} tone={cac.cm2_payback_ratio !== null && cac.cm2_payback_ratio >= 1 ? "profit" : "loss"} />
+        <KpiCard label={t("CAC (Customer Cost)", "1 Customer Kharcha")} helpKey="cac" value={formatINR(cac.cac)} sublabel={`${cac.acquired_customers} acquired customers`} />
+        <KpiCard label={t("Loss-Making SKUs", "Ghate Wale Products")} helpKey="cm3" value={String(s.negative_margin_sku_count)} sublabel={`${s.unmatched_sku_count} unmatched SKU missing COGS`} tone={s.negative_margin_sku_count > 0 ? "loss" : "profit"} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -85,7 +95,7 @@ export default function ProfitabilityPage() {
 
       <SectionCard
         title="SKU Unit Economics Table"
-        subtitle="Largest-remainder ad allocation ensures SKU totals match dashboard rollups identically"
+        subtitle={t("Click any row to open exact Break-Even price & Min ROAS • Totals match Overview identically", "Kisi bhi row pe click karke minimum selling price aur pura breakdown dekho")}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative">
