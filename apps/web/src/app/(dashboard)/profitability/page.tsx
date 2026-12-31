@@ -59,7 +59,7 @@ export default function ProfitabilityPage() {
         title="SKU Profitability & CM1 / CM2 / CM3"
         description="Product cost, shipping, packaging, platform fees, and ad spend — exact contribution margin per SKU and channel."
         actions={
-          <a href={`/api/reports/export?type=sku${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <a href={`/api/reports/export?type=sku${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
             <Download className="h-3.5 w-3.5" /> Export SKU CSV
           </a>
         }
@@ -125,22 +125,22 @@ export default function ProfitabilityPage() {
               {filtered.map((sku) => (
                 <tr key={sku.sku} onClick={() => setSelectedSku(sku)} className="cursor-pointer hover:bg-brand-50/50">
                   <td className="py-2.5 pr-3">
-                    <div className="font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
+                    <div className="whitespace-nowrap font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
                     <div className="text-[11px] text-slate-500">{sku.product_name}</div>
                   </td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.net_sales)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{sku.cogs === null ? <span className="text-warn-700">Missing</span> : formatINR(sku.cogs)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.cm1)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm1_pct)}</div></td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.variable_fees)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm2_pct)}</div></td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-400">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
-                  <td className={`px-2 py-2.5 text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-400" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.net_sales)}</td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{sku.cogs === null ? <span className="text-warn-700">Missing</span> : formatINR(sku.cogs)}</td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm1)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm1_pct)}</div></td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.variable_fees)}</td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm2_pct)}</div></td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-400">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
+                  <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-400" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
                     {formatINR(sku.cm3)}<div className="text-[10px] font-normal">{formatPct(sku.cm3_pct)}</div>
                   </td>
                   <td className="py-2.5 pl-2">
                     <div className="flex flex-wrap gap-1">
                       {sku.data_quality_flags.map((f) => (
-                        <span key={f} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${f === "NEG_MARGIN_SKU" ? "bg-loss-50 text-loss-700" : "bg-warn-50 text-warn-700"}`}>
+                        <span key={f} className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold ${f === "NEG_MARGIN_SKU" ? "bg-loss-50 text-loss-700" : "bg-warn-50 text-warn-700"}`}>
                           {f === "NEG_MARGIN_SKU" ? "Neg CM3" : "No COGS"}
                         </span>
                       ))}
