@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CommandPalette } from "./CommandPalette";
 import {
   AlertTriangle,
   BarChart3,
@@ -185,6 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <CommandPalette />
             <Link
               href="/uploads"
               className="hidden items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-700 sm:inline-flex"
