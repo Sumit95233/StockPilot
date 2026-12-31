@@ -4,9 +4,11 @@ import React, { useEffect, useState } from "react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
+import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface SalesData {
+  available_channels: string[];
   period_start: string;
   period_end: string;
   summary: AnalyticsSnapshot["summary"];
@@ -17,7 +19,8 @@ interface SalesData {
 
 export default function SalesPage() {
   const [data, setData] = useState<SalesData | null>(null);
-  useEffect(() => { fetch("/api/analytics/sales").then((r) => r.json()).then(setData); }, []);
+  const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  useEffect(() => { fetch(`/api/analytics/sales${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
   if (!data) return <LoadingState />;
 
   const s = data.summary;
@@ -31,6 +34,7 @@ export default function SalesPage() {
         title="Orders, Revenue & Channel Mix"
         description="Kitne orders aaye, kaunse products zyada bike, aur gross se net revenue kitna bana."
       />
+      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`${totalPrepaid} Prepaid • ${totalCod} COD`} tone="brand" />
         <KpiCard label="Gross Sales" value={formatINR(s.gross_sales)} sublabel={`AOV ${formatINR(s.aov)}`} />
