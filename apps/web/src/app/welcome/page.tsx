@@ -73,7 +73,7 @@ export default function WelcomePage() {
           Know exactly where your business earns money — and recover every rupee it silently leaks.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          StockPilot unifies Amazon, Flipkart, Myntra, Shopify, and Excel (`.xlsx` / CSV) files into one audited profitability engine: Net Sales, CM1/CM2/CM3, RTO/COD impact, fee disputes, Business Health Score, and grounded AI action plans.
+          StockPilot unifies Amazon, Flipkart, Myntra, Shopify, and Excel (.xlsx / CSV) files into one audited profitability engine: Net Sales, CM1/CM2/CM3, RTO/COD impact, fee disputes, Business Health Score, and grounded AI action plans.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/overview" className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-700">
