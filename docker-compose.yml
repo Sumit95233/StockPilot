@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stockpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stockpilot_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - stockpilot_pgdata:/var/lib/postgresql/data
+      - ./database/migrations/0001_init_zones.sql:/docker-entrypoint-initdb.d/01_init_zones.sql:ro
+      - ./database/migrations/0002_rls_and_indexes.sql:/docker-entrypoint-initdb.d/02_rls_and_indexes.sql:ro
+      - ./database/seeds/001_demo_workspace.sql:/docker-entrypoint-initdb.d/03_demo_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stockpilot_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  stockpilot_pgdata:
