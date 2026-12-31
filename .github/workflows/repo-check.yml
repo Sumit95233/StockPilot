@@ -1,0 +1,71 @@
+name: Repository Structure Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-blueprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify required blueprint files, JSON schemas, and CSV templates
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          required = [
+              "README.md",
+              "LICENSE",
+              ".env.example",
+              "docs/product/product-blueprint.md",
+              "docs/metrics/metric-dictionary.md",
+              "docs/roadmap/release-checklist.md",
+              "schemas/entity-relationship.md",
+              "templates/csv/orders_template.csv",
+              "templates/csv/returns_template.csv",
+              "templates/csv/settlements_template.csv",
+              "templates/csv/ad_spend_template.csv",
+              "templates/csv/sku_costs_template.csv",
+          ]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit(f"Missing required files: {missing}")
+
+          for path in sorted(Path(".").rglob("*.json")):
+              if ".git" in path.parts:
+                  continue
+              json.loads(path.read_text(encoding="utf-8"))
+
+          for csv_path in sorted(Path("templates/csv").glob("*.csv")):
+              with csv_path.open("r", encoding="utf-8", newline="") as f:
+                  rows = list(csv.reader(f))
+              if not rows or not rows[0]:
+                  raise SystemExit(f"Empty CSV template: {csv_path}")
+              headers = rows[0]
+              if len(headers) != len(set(headers)):
+                  raise SystemExit(f"Duplicate headers in {csv_path}: {headers}")
+              if any(not h.strip() for h in headers):
+                  raise SystemExit(f"Blank header in {csv_path}: {headers}")
+
+          env_leaks = [
+              str(p) for p in Path(".").rglob(".env*")
+              if p.name != ".env.example" and ".git" not in p.parts
+          ]
+          if env_leaks:
+              raise SystemExit(f"Unexpected env files committed: {env_leaks}")
+
+          print("All blueprint files, JSON files, CSV templates, and hygiene checks passed!")
+          PY
