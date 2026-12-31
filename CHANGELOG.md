@@ -43,7 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added (Wave 5 — Enterprise Readiness & Unit Economics Depth)
 - Fixed missing `reconciliation_summary` in `/api/analytics/profitability` causing a client crash on `/simulator` (caught by Playwright browser check) + added regression test.
 - `docker-compose.yml` for one-command local PostgreSQL 16 (3-zone schemas + RLS + demo seed) & root `Makefile`.
-- Python `pricing.py` (break-even price, max CAC, min ROAS) + `rto_analyzer.py` (COD vs Prepaid risk matrix) + `fee_audit.py` worker + tests (**26/26 Python tests**).
+- Python `pricing.py` (break-even price, max CAC, min ROAS) + `rto_analyzer.py` (COD vs Prepaid risk matrix) + `fee_audit.py` worker + tests (**25/25 Python tests**).
 - Live `/api/analytics/rto-risk` endpoint + **COD vs Prepaid RTO Risk Matrix** table on `/leakage`.
 - Live **Break-Even Price, Max CAC/Unit & Min ROAS** card inside `SkuDetailDrawer`.
 - Branded `error.tsx`, `not-found.tsx`, `robots.ts`, `sitemap.ts`, `docs/api/openapi.yaml`, `pilot-onboarding-playbook.md`, and `local-postgres-guide.md`.
