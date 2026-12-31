@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
 import type { TemplateType, UploadBatch } from "@/types/stockpilot";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const TEMPLATES: { type: TemplateType; label: string; desc: string }[] = [
@@ -14,6 +15,7 @@ const TEMPLATES: { type: TemplateType; label: string; desc: string }[] = [
 ];
 
 export default function UploadsPage() {
+  const { t } = useLanguage();
   const [uploads, setUploads] = useState<UploadBatch[] | null>(null);
   const [templateType, setTemplateType] = useState<TemplateType>("orders");
   const [sourceFormat, setSourceFormat] = useState("auto");
@@ -107,6 +109,22 @@ export default function UploadsPage() {
           </>
         }
       />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[
+          { n: "1", tEn: "Pick What File It Is", tHi: "File Ka Type Chuno", dEn: "Orders, Returns, Payouts, Ads, or Product Costs", dHi: "Orders, Returns, Payout, Ads ya Cost list" },
+          { n: "2", tEn: "Drop Excel (.xlsx) or CSV", tHi: "Seedha Excel ya CSV Daalo", dEn: "Amazon, Flipkart, Myntra, Shopify or Tally files work directly", dHi: "Column naam apne aap set ho jayenge!" },
+          { n: "3", tEn: "Duplicate-Safe Import", tHi: "Double Count Ka Dar Nahi", dEn: "Bad rows are explained clearly — valid rows load instantly", dHi: "Galat line alag bata dega, sahi data turant judega" },
+        ].map((st) => (
+          <div key={st.n} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-mono text-xs font-bold text-white">{st.n}</span>
+            <div className="text-xs">
+              <div className="font-semibold text-slate-900">{t(st.tEn, st.tHi)}</div>
+              <div className="mt-0.5 text-[11px] text-slate-500">{t(st.dEn, st.dHi)}</div>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <SectionCard className="lg:col-span-3" title="Upload Standard or Marketplace CSV / Excel (.xlsx)" subtitle="Drag & drop • Max 25 MB • Direct .xlsx + UTF-8/BOM CSV • SHA-256 dedupe">
