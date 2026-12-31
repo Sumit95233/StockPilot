@@ -33,6 +33,12 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: { code: "FILE_TOO_LARGE", message: "Max upload size is 25 MB." } }, { status: 413 });
       }
       filename = file.name;
+      if (/\.xlsx?$/i.test(filename)) {
+        return NextResponse.json(
+          { error: { code: "XLSX_NOT_SUPPORTED_IN_WEB", message: "Export this sheet as CSV UTF-8 before uploading in the web UI, or process .xlsx directly via services/data-engine CLI (pandas + openpyxl)." } },
+          { status: 400 },
+        );
+      }
       csvText = await file.text();
     } else {
       const body = await req.json();
