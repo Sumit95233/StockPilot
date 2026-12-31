@@ -58,3 +58,6 @@ test-results/
 # Playwright MCP artifacts
 .playwright-mcp/
 
+
+next-env.d.ts
+
