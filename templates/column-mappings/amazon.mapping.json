@@ -1,0 +1,12 @@
+{
+  "platform": "amazon",
+  "display_name": "Amazon India",
+  "status": "placeholder_pending_phase_2_sample_verification",
+  "templates": {
+    "orders": {},
+    "returns": {},
+    "settlements": {},
+    "ad_spend": {}
+  },
+  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+}
