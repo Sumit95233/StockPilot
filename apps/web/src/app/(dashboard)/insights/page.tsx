@@ -7,7 +7,7 @@ import type { AnalyticsSnapshot, LeakageException, ReconciliationSummary } from 
 import { formatWhatsAppBrief } from "@/lib/engine/digest";
 import { formatINR, formatPct } from "@/lib/format";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
+import { ErrorState, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface AskResp {
   question: string;
@@ -43,13 +43,30 @@ export default function InsightsPage() {
   const [history, setHistory] = useState<AskResp[]>([]);
   const [asking, setAsking] = useState(false);
   const [copiedWa, setCopiedWa] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/analytics/overview").then((r) => r.json()).then(setData);
-    fetch("/api/workspaces").then((r) => r.json()).then((d) => {
-      if (d?.config?.name) setWorkspaceName(String(d.config.name));
-    }).catch(() => undefined);
-  }, []);
+    const ctrl = new AbortController();
+    setError(null);
+    Promise.all([
+      fetch("/api/analytics/overview", { signal: ctrl.signal }).then((r) => {
+        if (!r.ok) throw new Error(`Failed to load insights (${r.status})`);
+        return r.json();
+      }),
+      fetch("/api/workspaces", { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([ov, ws]) => {
+        if (ctrl.signal.aborted) return;
+        setData(ov);
+        if (ws?.config?.name) setWorkspaceName(String(ws.config.name));
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not load insights data");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
 
   async function ask(question: string) {
     if (!question.trim()) return;
@@ -94,6 +111,7 @@ export default function InsightsPage() {
     setTimeout(() => setCopiedWa(false), 1800);
   }
 
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
 
   const s = data.summary;
@@ -134,6 +152,8 @@ export default function InsightsPage() {
       >
         <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="flex gap-2">
           <input
+            id="insights-ask-input"
+            name="insights_question"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             aria-label="Ask StockPilot a business question"

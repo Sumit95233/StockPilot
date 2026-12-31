@@ -7,7 +7,7 @@ import type { LeakageException } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import type { RtoRiskSummary } from "@/lib/engine/rto-risk";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 function resolveActionLink(code: string): { href: string; label: string } {
   if (/FEE|SETTLEMENT|REFUND_MISMATCH|ORPHAN/.test(code)) return { href: "/reconciliation", label: "Raise Claim Ticket" };
@@ -23,11 +23,30 @@ export default function LeakagePage() {
   const [openOnly, setOpenOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [rtoRisk, setRtoRisk] = useState<RtoRiskSummary | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/alerts").then((r) => r.json()).then((d) => setExceptions(d.alerts));
-    fetch("/api/analytics/rto-risk").then((r) => r.json()).then(setRtoRisk);
-  }, []);
+    const ctrl = new AbortController();
+    setError(null);
+    Promise.all([
+      fetch("/api/alerts", { signal: ctrl.signal }).then((r) => {
+        if (!r.ok) throw new Error(`Failed to load alerts (${r.status})`);
+        return r.json();
+      }),
+      fetch("/api/analytics/rto-risk", { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([alertsRes, riskRes]) => {
+        if (ctrl.signal.aborted) return;
+        setExceptions(alertsRes.alerts);
+        if (riskRes) setRtoRisk(riskRes);
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not load leakage alerts");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
 
   async function toggleAck(id: string, ack: boolean) {
     const res = await fetch("/api/alerts", {
@@ -50,6 +69,7 @@ export default function LeakagePage() {
     });
   }, [exceptions, filter, openOnly, search]);
 
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!exceptions) return <LoadingState />;
   const open = exceptions.filter((e) => !e.acknowledged);
   const totalImpact = open.reduce((a, e) => a + e.estimated_impact, 0);
@@ -118,7 +138,7 @@ export default function LeakagePage() {
           <div className="flex flex-wrap items-center gap-1.5">
             <label className="relative">
               <Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search exceptions by SKU, code, or reason" placeholder="Search SKU / reason..." className="w-40 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" />
+              <input id="leakage-search" name="leakage_search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search exceptions by SKU, code, or reason" placeholder="Search SKU / reason..." className="w-40 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" />
             </label>
             <button onClick={() => setOpenOnly(!openOnly)} className={`rounded-md border px-2.5 py-1 text-[10px] font-semibold ${openOnly ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-600"}`}>
               {openOnly ? "Open Only ✓" : "Show Open Only"}

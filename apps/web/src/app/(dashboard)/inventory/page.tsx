@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import type { InventoryItem } from "@/types/stockpilot";
 import { formatINR } from "@/lib/format";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface InvData {
   module_status: string;
@@ -21,7 +21,26 @@ interface InvData {
 export default function InventoryPage() {
   const { t } = useLanguage();
   const [data, setData] = useState<InvData | null>(null);
-  useEffect(() => { fetch("/api/analytics/inventory").then((r) => r.json()).then(setData); }, []);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setError(null);
+    fetch("/api/analytics/inventory", { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load inventory (${r.status})`);
+        return r.json();
+      })
+      .then((d) => { if (!ctrl.signal.aborted) setData(d); })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not load inventory plan");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
+
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
 
   function downloadReorderPo() {
