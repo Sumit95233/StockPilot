@@ -1,0 +1,104 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, SkuProfitabilityRow } from "@/types/stockpilot";
+import { formatChannel, formatINR, formatPct } from "@/lib/format";
+import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
+import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+
+interface SalesData {
+  period_start: string;
+  period_end: string;
+  summary: AnalyticsSnapshot["summary"];
+  daily_trend: DailyTrendRow[];
+  channel_profitability: ChannelProfitabilityRow[];
+  top_skus: SkuProfitabilityRow[];
+}
+
+export default function SalesPage() {
+  const [data, setData] = useState<SalesData | null>(null);
+  useEffect(() => { fetch("/api/analytics/sales").then((r) => r.json()).then(setData); }, []);
+  if (!data) return <LoadingState />;
+
+  const s = data.summary;
+  const totalPrepaid = data.channel_profitability.reduce((a, c) => a + c.prepaid_orders, 0);
+  const totalCod = data.channel_profitability.reduce((a, c) => a + c.cod_orders, 0);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Area 1 • Sales Analytics"
+        title="Orders, Revenue & Channel Mix"
+        description="Kitne orders aaye, kaunse products zyada bike, aur gross se net revenue kitna bana."
+      />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`${totalPrepaid} Prepaid • ${totalCod} COD`} tone="brand" />
+        <KpiCard label="Gross Sales" value={formatINR(s.gross_sales)} sublabel={`AOV ${formatINR(s.aov)}`} />
+        <KpiCard label="Returns & Cancels" value={formatINR(s.cancellations + s.refunds)} sublabel={`Discounts ${formatINR(s.discounts)}`} tone="warn" />
+        <KpiCard label="Net Realized Sales" value={formatINR(s.net_sales)} sublabel={`${formatPct((s.net_sales / (s.gross_sales || 1)) * 100)} realization`} tone="profit" />
+      </div>
+
+      <SectionCard title="Sales & Margin Trend" subtitle={`${data.period_start} to ${data.period_end}`}>
+        <TrendAreaChart rows={data.daily_trend} />
+      </SectionCard>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <SectionCard className="xl:col-span-2" title="Top-Selling Products (SKUs)" subtitle="Ranked by gross sales volume">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="py-2 pr-3">SKU / Product</th>
+                  <th className="px-2 py-2 text-right">Orders</th>
+                  <th className="px-2 py-2 text-right">Units</th>
+                  <th className="px-2 py-2 text-right">Gross Sales</th>
+                  <th className="px-2 py-2 text-right">Refunds</th>
+                  <th className="py-2 pl-2 text-right">Net Sales</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 tabular-nums">
+                {data.top_skus.map((sku) => (
+                  <tr key={sku.sku} className="hover:bg-slate-50">
+                    <td className="py-2.5 pr-3">
+                      <div className="font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
+                      <div className="text-[11px] text-slate-500">{sku.product_name}</div>
+                    </td>
+                    <td className="px-2 py-2.5 text-right">{sku.total_orders}</td>
+                    <td className="px-2 py-2.5 text-right">{sku.units_ordered}</td>
+                    <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.gross_sales)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono text-loss-700">{formatINR(sku.refunds)}</td>
+                    <td className="py-2.5 pl-2 text-right font-mono font-semibold">{formatINR(sku.net_sales)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Channel Mix & COD Share" subtitle="Payment behaviour across marketplaces">
+          <div className="space-y-3">
+            {data.channel_profitability.map((c) => {
+              const share = ((c.gross_sales / (s.gross_sales || 1)) * 100);
+              const codPct = (c.cod_orders / (c.total_orders || 1)) * 100;
+              return (
+                <div key={c.channel} className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-900">
+                    <span>{formatChannel(c.channel)}</span>
+                    <span className="font-mono">{formatINR(c.gross_sales, true)}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200">
+                    <div className="h-1.5 rounded-full bg-brand-600" style={{ width: `${Math.min(100, share)}%` }} />
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
+                    <span>{share.toFixed(1)}% share • {c.total_orders} orders</span>
+                    <span>COD {codPct.toFixed(0)}%</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      </div>
+    </div>
+  );
+}

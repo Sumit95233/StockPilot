@@ -1,0 +1,137 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { Download, Search } from "lucide-react";
+import type { AnalyticsSnapshot, ChannelProfitabilityRow, SkuProfitabilityRow } from "@/types/stockpilot";
+import { formatChannel, formatINR, formatPct } from "@/lib/format";
+import { ChannelComparisonChart } from "@/components/charts/AnalyticsCharts";
+import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+
+interface ProfData {
+  summary: AnalyticsSnapshot["summary"];
+  sku_profitability: SkuProfitabilityRow[];
+  channel_profitability: ChannelProfitabilityRow[];
+  cac_metrics: AnalyticsSnapshot["cac_metrics"];
+}
+
+export default function ProfitabilityPage() {
+  const [data, setData] = useState<ProfData | null>(null);
+  const [query, setQuery] = useState("");
+  const [onlyProblem, setOnlyProblem] = useState(false);
+
+  useEffect(() => { fetch("/api/analytics/profitability").then((r) => r.json()).then(setData); }, []);
+
+  const filtered = useMemo(() => {
+    if (!data) return [];
+    return data.sku_profitability.filter((s) => {
+      if (query && !`${s.sku} ${s.product_name}`.toLowerCase().includes(query.toLowerCase())) return false;
+      if (onlyProblem && s.data_quality_flags.length === 0) return false;
+      return true;
+    });
+  }, [data, query, onlyProblem]);
+
+  if (!data) return <LoadingState />;
+  const s = data.summary;
+  const cac = data.cac_metrics;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Area 2 • Expense & Profit Analytics"
+        title="SKU Profitability & CM1 / CM2 / CM3"
+        description="Product cost, shipping, packaging, platform fees, and ad spend — exact contribution margin per SKU and channel."
+        actions={
+          <a href="/api/reports/export?type=sku" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <Download className="h-3.5 w-3.5" /> Export SKU CSV
+          </a>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Total Ad Spend" value={formatINR(cac.total_ad_spend)} sublabel={`Attributed Rev ${formatINR(cac.attributed_revenue, true)}`} tone="brand" />
+        <KpiCard label="ROAS" value={cac.roas !== null ? `${cac.roas.toFixed(2)}x` : "—"} sublabel={`CM2 Payback ${cac.cm2_payback_ratio !== null ? `${cac.cm2_payback_ratio.toFixed(2)}x` : "—"}`} tone={cac.cm2_payback_ratio !== null && cac.cm2_payback_ratio >= 1 ? "profit" : "loss"} />
+        <KpiCard label="CAC (Blended)" value={formatINR(cac.cac)} sublabel={`${cac.acquired_customers} acquired customers`} />
+        <KpiCard label="Negative-CM3 SKUs" value={String(s.negative_margin_sku_count)} sublabel={`${s.unmatched_sku_count} unmatched SKU missing COGS`} tone={s.negative_margin_sku_count > 0 ? "loss" : "profit"} />
+      </div>
+
+      <SectionCard title="Channel Profitability Breakdown" subtitle="Compare margin erosion across marketplaces">
+        <ChannelComparisonChart rows={data.channel_profitability} />
+      </SectionCard>
+
+      <SectionCard
+        title="SKU Unit Economics Table"
+        subtitle="Largest-remainder ad allocation ensures SKU totals match dashboard rollups identically"
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search SKU..."
+                className="rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-600 focus:bg-white"
+              />
+            </label>
+            <button
+              onClick={() => setOnlyProblem(!onlyProblem)}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${onlyProblem ? "border-loss-600 bg-loss-50 text-loss-700" : "border-slate-200 bg-white text-slate-600"}`}
+            >
+              {onlyProblem ? "Flagged Only ✓" : "Filter Flagged"}
+            </button>
+          </div>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="py-2 pr-3">SKU</th>
+                <th className="px-2 py-2 text-right">Net Sales</th>
+                <th className="px-2 py-2 text-right">COGS</th>
+                <th className="px-2 py-2 text-right">CM1</th>
+                <th className="px-2 py-2 text-right">Fees/Pkg</th>
+                <th className="px-2 py-2 text-right">CM2</th>
+                <th className="px-2 py-2 text-right">Ad Spend</th>
+                <th className="px-2 py-2 text-right">CM3</th>
+                <th className="py-2 pl-2">Flags</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 tabular-nums">
+              {filtered.map((sku) => (
+                <tr key={sku.sku} className="hover:bg-slate-50">
+                  <td className="py-2.5 pr-3">
+                    <div className="font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
+                    <div className="text-[11px] text-slate-500">{sku.product_name}</div>
+                  </td>
+                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.net_sales)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{sku.cogs === null ? <span className="text-warn-700">Missing</span> : formatINR(sku.cogs)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.cm1)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm1_pct)}</div></td>
+                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.variable_fees)}</td>
+                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm2_pct)}</div></td>
+                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-400">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
+                  <td className={`px-2 py-2.5 text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-400" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
+                    {formatINR(sku.cm3)}<div className="text-[10px] font-normal">{formatPct(sku.cm3_pct)}</div>
+                  </td>
+                  <td className="py-2.5 pl-2">
+                    <div className="flex flex-wrap gap-1">
+                      {sku.data_quality_flags.map((f) => (
+                        <span key={f} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${f === "NEG_MARGIN_SKU" ? "bg-loss-50 text-loss-700" : "bg-warn-50 text-warn-700"}`}>
+                          {f === "NEG_MARGIN_SKU" ? "Neg CM3" : "No COGS"}
+                        </span>
+                      ))}
+                      {sku.data_quality_flags.length === 0 && <span className="text-[10px] text-profit-700">Healthy</span>}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+          <span>Channels included: {data.channel_profitability.map((c) => formatChannel(c.channel)).join(", ")}</span>
+          <span className="font-mono">Sum(SKU Net Sales) = {formatINR(data.sku_profitability.reduce((a, b) => a + b.net_sales, 0))}</span>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
