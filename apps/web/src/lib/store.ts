@@ -315,6 +315,8 @@ export async function processCsvUploadAsync(params: {
   filename: string;
   csvText: string;
   sourceFormat?: UploadSourceFormat | "auto";
+  rawBinary?: Buffer;
+  rawContentType?: string;
 }): Promise<{ batch: UploadBatch; duplicateFile: boolean; detectedFormat: UploadSourceFormat; snapshot: AnalyticsSnapshot }> {
   const state = await getWorkspaceStoreAsync(params.workspaceId);
   const checksum = sha256Hex(params.csvText);
@@ -377,7 +379,7 @@ export async function processCsvUploadAsync(params: {
 
   // Upload raw CSV + error report CSV to private Vercel Blob when configured
   const rawKey = buildRawUploadKey(params.workspaceId, uploadId, params.filename, new Date().toISOString().slice(0, 10));
-  await storePrivateBlob(rawKey, params.csvText);
+  await storePrivateBlob(rawKey, params.rawBinary ?? params.csvText, params.rawContentType);
   let errorKey: string | null = null;
   if (batch.issues.length > 0) {
     errorKey = buildErrorReportKey(params.workspaceId, uploadId);
