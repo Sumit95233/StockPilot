@@ -120,12 +120,12 @@ export function SkuDetailDrawer({
             <div className="rounded-lg border border-slate-200 p-3">
               <div className="text-slate-500">{t("RTO/COD Loss", "RTO/COD Nuksan")}</div>
               <div className="mt-1 font-mono text-sm font-semibold text-loss-700">{formatINR(sku.rto_cod_impact)}</div>
-              <div className="text-[10px] text-slate-400">RTO {formatPct(sku.rto_rate_pct)}</div>
+              <div className="text-[10px] text-slate-600">RTO {formatPct(sku.rto_rate_pct)}</div>
             </div>
             <div className="rounded-lg border border-slate-200 p-3">
               <div className="text-slate-500">{t("Fee Difference", "Fee Ka Antar")}</div>
               <div className="mt-1 font-mono text-sm font-semibold text-slate-900">{formatINR(sku.fee_variance)}</div>
-              <div className="text-[10px] text-slate-400">{t("Charged − Expected", "Zyada kati fee")}</div>
+              <div className="text-[10px] text-slate-600">{t("Charged − Expected", "Zyada kati fee")}</div>
             </div>
           </div>
 
@@ -133,17 +133,17 @@ export function SkuDetailDrawer({
             <div>
               <div className="text-slate-500">{t("Break-Even", "Min Price")}</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900">{unitCostAll !== null ? formatINR(unitCostAll) : "—"}</div>
-              <div className="text-[9px] text-slate-400">Avg {formatINR(avgSell)}</div>
+              <div className="text-[9px] text-slate-600">Avg {formatINR(avgSell)}</div>
             </div>
             <div>
               <div className="text-slate-500">{t("Max Ad / Unit", "Max Ads / Pc")}</div>
               <div className="mt-0.5 font-mono font-semibold text-brand-700">{maxCac !== null ? formatINR(maxCac) : "—"}</div>
-              <div className="text-[9px] text-slate-400">CM2 limit</div>
+              <div className="text-[9px] text-slate-600">CM2 limit</div>
             </div>
             <div>
               <div className="text-slate-500">{t("Min ROAS", "Min ROAS")}</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900">{minRoas !== null ? `${minRoas.toFixed(2)}x` : "N/A"}</div>
-              <div className="text-[9px] text-slate-400">CM3 ≥ 0</div>
+              <div className="text-[9px] text-slate-600">CM3 ≥ 0</div>
             </div>
           </div>
         </div>

@@ -99,7 +99,7 @@ export default function InventoryPage() {
                   <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono">{it.on_hand_qty}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono font-semibold">{it.days_of_cover.toFixed(1)}d</td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-slate-500">{it.reorder_point_qty ?? "—"}</td>
-                  <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono font-semibold ${(it.suggested_order_qty ?? 0) > 0 ? "text-brand-700" : "text-slate-400"}`}>
+                  <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono font-semibold ${(it.suggested_order_qty ?? 0) > 0 ? "text-brand-700" : "text-slate-600"}`}>
                     {(it.suggested_order_qty ?? 0) > 0 ? `+${it.suggested_order_qty}` : "—"}
                   </td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono">{(it.estimated_po_value_inr ?? 0) > 0 ? formatINR(it.estimated_po_value_inr) : "—"}</td>

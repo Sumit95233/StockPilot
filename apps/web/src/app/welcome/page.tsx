@@ -98,7 +98,7 @@ export default function WelcomePage() {
       </div>
 
       <div>
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Five Core Intelligence Areas</h2>
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Five Core Intelligence Areas</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {AREAS.map((a) => (
             <Link key={a.num} href={a.href} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-card transition hover:border-brand-400 hover:shadow-md">

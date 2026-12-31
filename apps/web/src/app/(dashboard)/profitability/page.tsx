@@ -157,11 +157,11 @@ export default function ProfitabilityPage() {
                   </td>
                   <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.net_sales)}</td>
                   <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{sku.cogs === null ? <span className="text-warn-700">Missing</span> : formatINR(sku.cogs)}</td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm1)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm1_pct)}</div></td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm1)}<div className="text-[10px] text-slate-600">{formatPct(sku.cm1_pct)}</div></td>
                   <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.variable_fees)}</td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-400">{formatPct(sku.cm2_pct)}</div></td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-400">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
-                  <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-400" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-600">{formatPct(sku.cm2_pct)}</div></td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-600">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
+                  <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-600" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
                     {formatINR(sku.cm3)}<div className="text-[10px] font-normal">{formatPct(sku.cm3_pct)}</div>
                   </td>
                   <td className="py-2.5 pl-2">

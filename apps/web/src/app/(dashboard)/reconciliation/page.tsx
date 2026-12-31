@@ -161,7 +161,7 @@ export default function ReconciliationPage() {
                           <Mail className="h-3 w-3" /> Claim Ticket
                         </button>
                       ) : (
-                        <span className="text-[10px] text-slate-400">—</span>
+                        <span className="text-[10px] text-slate-600">—</span>
                       )}
                     </td>
                   </tr>
