@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FileDown, Printer } from "lucide-react";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const EXPORTS = [
   { key: "executive", tag: "Owner / Summary", title: "Executive Profitability Summary (CSV)", desc: "Frozen v1.0 rollups: Gross, Net Sales, CM1, CM2, CM3, RTO/COD impact, fee variance & settlement gap." },
@@ -22,13 +22,28 @@ export default function ReportsPage() {
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [channels, setChannels] = useState<string[]>([]);
   const [periodEnd, setPeriodEnd] = useState<string | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/analytics/overview").then((r) => r.json()).then((d) => {
-      if (Array.isArray(d?.available_channels)) setChannels(d.available_channels);
-      if (typeof d?.period_end === "string" && d.period_end) setPeriodEnd(d.period_end);
-    }).catch(() => undefined);
-  }, []);
+    const ctrl = new AbortController();
+    setError(null);
+    fetch("/api/analytics/overview", { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load report filters (${r.status})`);
+        return r.json();
+      })
+      .then((d) => {
+        if (ctrl.signal.aborted) return;
+        if (Array.isArray(d?.available_channels)) setChannels(d.available_channels);
+        if (typeof d?.period_end === "string" && d.period_end) setPeriodEnd(d.period_end);
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not load channel filter metadata");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
 
   const extra = buildFilterQuery(filter);
   const suffix = extra ? `&${extra.slice(1)}` : "";
@@ -45,6 +60,8 @@ export default function ReportsPage() {
           </Link>
         }
       />
+
+      {error && <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />}
 
       <FilterBar value={filter} channels={channels} anchorDate={periodEnd} onChange={setFilter} />
 

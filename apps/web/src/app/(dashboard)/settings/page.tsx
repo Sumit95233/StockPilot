@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleDashed, Download, Save, ShieldCheck } from "lucide-react";
 import type { WorkspaceConfig } from "@/types/stockpilot";
-import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 export default function SettingsPage() {
   const [cfg, setCfg] = useState<WorkspaceConfig | null>(null);
@@ -12,11 +12,32 @@ export default function SettingsPage() {
   const [session, setSession] = useState<{ email?: string; role?: string; authenticated?: boolean; auth_backend?: string } | null>(null);
   const [release, setRelease] = useState<{ passed_count: number; total_count: number; storage_mode: string; checks: { id: number; title: string; passed: boolean; detail: string }[] } | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
   useEffect(() => {
-    fetch("/api/workspaces").then((r) => r.json()).then((d) => setCfg(d.config));
-    fetch("/api/release-check").then((r) => r.json()).then(setRelease);
-    fetch("/api/auth/session").then((r) => r.json()).then(setSession).catch(() => undefined);
-  }, []);
+    const ctrl = new AbortController();
+    setError(null);
+    Promise.all([
+      fetch("/api/workspaces", { signal: ctrl.signal }).then((r) => {
+        if (!r.ok) throw new Error(`Failed to load workspace settings (${r.status})`);
+        return r.json();
+      }),
+      fetch("/api/release-check", { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/auth/session", { signal: ctrl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([ws, rel, sess]) => {
+        if (ctrl.signal.aborted) return;
+        setCfg(ws.config);
+        if (rel) setRelease(rel);
+        if (sess) setSession(sess);
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not load workspace settings");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -32,6 +53,7 @@ export default function SettingsPage() {
     setSaved(true);
   }
 
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!cfg) return <LoadingState />;
 
   return (

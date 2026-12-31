@@ -5,7 +5,7 @@ import { Printer } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, LeakageException, ReconciliationSummary, SkuProfitabilityRow, WorkspaceConfig } from "@/types/stockpilot";
 import { computeBusinessHealthScore } from "@/lib/engine/health-score";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
-import { LoadingState } from "@/components/ui/primitives";
+import { ErrorState, LoadingState } from "@/components/ui/primitives";
 
 export default function PrintableReportPage() {
   const [data, setData] = useState<{
@@ -21,7 +21,26 @@ export default function PrintableReportPage() {
     top_leakage: LeakageException[];
   } | null>(null);
 
-  useEffect(() => { fetch("/api/analytics/overview").then((r) => r.json()).then(setData); }, []);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setError(null);
+    fetch("/api/analytics/overview", { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load audit report (${r.status})`);
+        return r.json();
+      })
+      .then((d) => { if (!ctrl.signal.aborted) setData(d); })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Could not prepare printable audit report");
+      });
+    return () => ctrl.abort();
+  }, [retryKey]);
+
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState label="Preparing CA / Board audit summary..." />;
   const s = data.summary;
   const r = data.reconciliation_summary;

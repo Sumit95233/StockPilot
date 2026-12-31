@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Check, Copy, Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
 import type { TemplateType, UploadBatch } from "@/types/stockpilot";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const TEMPLATE_HEADERS: Record<TemplateType, string> = {
   orders: "order_id,order_item_id,order_date,channel,sku,product_name,quantity,payment_mode,gross_sales,seller_discount,tax_amount,shipping_charged_to_customer,status,customer_id,is_new_customer",
@@ -35,6 +35,8 @@ export default function UploadsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedHdr, setCopiedHdr] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   async function copyHeaders() {
     await navigator.clipboard.writeText(TEMPLATE_HEADERS[templateType]);
@@ -42,8 +44,24 @@ export default function UploadsPage() {
     setTimeout(() => setCopiedHdr(false), 1600);
   }
 
-  const load = () => fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads));
-  useEffect(() => { load(); }, []);
+  const load = async (signal?: AbortSignal) => {
+    const r = await fetch("/api/uploads", { signal });
+    if (!r.ok) throw new Error(`Failed to load upload history (${r.status})`);
+    const d = await r.json();
+    if (!signal?.aborted) {
+      setUploads(d.uploads);
+      setError(null);
+    }
+  };
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setError(null);
+    load(ctrl.signal).catch((err) => {
+      if (err?.name === "AbortError") return;
+      setError(err instanceof Error ? err.message : "Could not load upload batches");
+    });
+    return () => ctrl.abort();
+  }, [retryKey]);
 
   async function selectFile(f: File | null) {
     setFile(f);
@@ -94,6 +112,7 @@ export default function UploadsPage() {
     }
   }
 
+  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!uploads) return <LoadingState />;
 
   return (
