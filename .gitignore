@@ -50,3 +50,11 @@ coverage/
 .pytest_cache/
 playwright-report/
 test-results/
+
+# Local runtime store
+.data/
+
+
+# Playwright MCP artifacts
+.playwright-mcp/
+

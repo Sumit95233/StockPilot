@@ -1,4 +1,4 @@
-name: Repository Structure Check
+name: StockPilot CI
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  validate-blueprint:
+  blueprint-and-python-engine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify required blueprint files, JSON schemas, and CSV templates
+      - name: Verify required blueprint files, JSON schemas, CSV templates, and hygiene
         run: |
           python - <<'PY'
           import csv
@@ -34,6 +34,8 @@ jobs:
               "docs/metrics/metric-dictionary.md",
               "docs/roadmap/release-checklist.md",
               "schemas/entity-relationship.md",
+              "database/migrations/0001_init_zones.sql",
+              "database/migrations/0002_rls_and_indexes.sql",
               "templates/csv/orders_template.csv",
               "templates/csv/returns_template.csv",
               "templates/csv/settlements_template.csv",
@@ -45,7 +47,7 @@ jobs:
               raise SystemExit(f"Missing required files: {missing}")
 
           for path in sorted(Path(".").rglob("*.json")):
-              if ".git" in path.parts:
+              if any(x in path.parts for x in (".git", "node_modules", ".next", ".data")):
                   continue
               json.loads(path.read_text(encoding="utf-8"))
 
@@ -62,10 +64,46 @@ jobs:
 
           env_leaks = [
               str(p) for p in Path(".").rglob(".env*")
-              if p.name != ".env.example" and ".git" not in p.parts
+              if p.name != ".env.example" and ".git" not in p.parts and "node_modules" not in p.parts
           ]
           if env_leaks:
               raise SystemExit(f"Unexpected env files committed: {env_leaks}")
 
-          print("All blueprint files, JSON files, CSV templates, and hygiene checks passed!")
+          print("Blueprint, JSON, CSV, and hygiene checks passed!")
           PY
+
+      - name: Run Python golden dataset tests (TC-01 to TC-09)
+        run: python -m unittest discover -s services/data-engine/tests -v
+
+      - name: Run data engine CLI and weekly digest smoke test
+        env:
+          PYTHONPATH: services/data-engine
+        run: |
+          python -m stockpilot_engine.cli \
+            --orders templates/sample-data/sample_orders.csv \
+            --returns templates/sample-data/sample_returns.csv \
+            --settlements templates/sample-data/sample_settlements.csv \
+            --ad-spend templates/sample-data/sample_ad_spend.csv \
+            --sku-costs templates/sample-data/sample_sku_costs.csv \
+            --out /tmp/sp_out
+          python services/workers/reports/weekly_digest.py /tmp/sp_out/analytics_output.json
+          python services/workers/alerts/evaluate_alerts.py /tmp/sp_out/analytics_output.json > /dev/null
+
+  web-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
