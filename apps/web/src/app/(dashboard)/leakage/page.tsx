@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import type { LeakageException } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import type { RtoRiskSummary } from "@/lib/engine/rto-risk";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 function resolveActionLink(code: string): { href: string; label: string } {
@@ -16,6 +17,7 @@ function resolveActionLink(code: string): { href: string; label: string } {
 }
 
 export default function LeakagePage() {
+  const { t } = useLanguage();
   const [exceptions, setExceptions] = useState<LeakageException[] | null>(null);
   const [filter, setFilter] = useState<string>("ALL");
   const [openOnly, setOpenOnly] = useState(false);
@@ -57,16 +59,18 @@ export default function LeakagePage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Profitability Protection"
-        title="Business Leakage Explorer"
+        title={t("Loss Alerts & Fixes", "Kaha Paisa Doob Raha Hai — Loss Alerts")}
         description="Every negative-margin SKU, RTO hotspot, fee overcharge, refund mismatch, and overdue payout — ranked by INR impact × severity."
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Open Exceptions" value={String(open.length)} sublabel={`${exceptions.length - open.length} acknowledged`} tone={open.length > 0 ? "loss" : "profit"} />
-        <KpiCard label="Est. Open INR Impact" value={formatINR(totalImpact)} sublabel="Sum across unacknowledged items" tone="loss" />
+        <KpiCard label={t("Open Loss Impact", "Kul Nuksan Risk")} helpKey="rto" value={formatINR(totalImpact)} sublabel="Sum across unacknowledged items" tone="loss" />
         <KpiCard label="Critical Severity" value={String(open.filter((e) => e.severity === "critical").length)} tone="loss" />
         <KpiCard label="High Severity" value={String(open.filter((e) => e.severity === "high").length)} tone="warn" />
       </div>
+
+      <div className="rounded-xl border border-warn-200 bg-warn-50/70 px-4 py-3 text-xs text-warn-900"><strong>{t("Priority Tip:", "Kise Pehle Theek Karein:")}</strong> {t("Start from CRITICAL (red) items at the top — they cost you the most ₹ right now. Click the blue button on any alert to fix it directly.", "Upar wale lal (CRITICAL) alert pehle theek karo — sabse zyada ₹ wahi doob raha hai. Seedha neele button se action lo.")}</div>
 
       {rtoRisk && rtoRisk.matrix.length > 0 && (
         <SectionCard
