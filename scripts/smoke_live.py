@@ -33,7 +33,7 @@ def run_smoke(base: str) -> None:
     routes = [
         "/overview", "/sales", "/profitability", "/inventory", "/reconciliation",
         "/leakage", "/insights", "/simulator", "/uploads", "/reports",
-        "/reports/print", "/settings", "/welcome", "/login",
+        "/reports/print", "/settings", "/help", "/welcome", "/login",
     ]
     for rt in routes:
         get(rt)
