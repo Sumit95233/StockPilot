@@ -8,6 +8,7 @@ import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
 import { ChannelRtoChart } from "@/components/charts/BreakdownCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface SalesData {
@@ -22,6 +23,7 @@ interface SalesData {
 }
 
 export default function SalesPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<SalesData | null>(null);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
@@ -48,9 +50,9 @@ export default function SalesPage() {
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`${totalPrepaid} Prepaid • ${totalCod} COD`} tone="brand" />
-        <KpiCard label="Gross Sales" value={formatINR(s.gross_sales)} sublabel={`AOV ${formatINR(s.aov)}`} />
-        <KpiCard label="Returns & Cancels" value={formatINR(s.cancellations + s.refunds)} sublabel={`Discounts ${formatINR(s.discounts)}`} tone="warn" />
-        <KpiCard label="Net Realized Sales" value={formatINR(s.net_sales)} sublabel={`${formatPct((s.net_sales / (s.gross_sales || 1)) * 100)} realization`} tone="profit" />
+        <KpiCard label={t("Gross Sales", "Kul Order Value")} helpKey="gross_sales" value={formatINR(s.gross_sales)} sublabel={`AOV ${formatINR(s.aov)}`} />
+        <KpiCard label={t("Returns & Cancels", "Return & Cancel")} helpKey="rto" value={formatINR(s.cancellations + s.refunds)} sublabel={`Discounts ${formatINR(s.discounts)}`} tone="warn" />
+        <KpiCard label={t("Net Sales", "Asli Bikri")} helpKey="net_sales" value={formatINR(s.net_sales)} sublabel={`${formatPct((s.net_sales / (s.gross_sales || 1)) * 100)} realization`} tone="profit" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -95,7 +97,7 @@ export default function SalesPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Channel Mix & COD Share" subtitle="Payment behaviour across marketplaces">
+        <SectionCard title={t("Channel Mix & COD Share", "Channel Hisaab & COD %")} subtitle="Payment behaviour across marketplaces">
           <div className="space-y-3">
             {data.channel_profitability.map((c) => {
               const share = ((c.gross_sales / (s.gross_sales || 1)) * 100);
