@@ -286,5 +286,8 @@ export interface InventoryItem {
   avg_daily_sales: number;
   days_of_cover: number;
   stock_value_inr: number;
+  reorder_point_qty?: number;
+  suggested_order_qty?: number;
+  estimated_po_value_inr?: number;
   status: "STOCKOUT_RISK" | "SLOW_MOVING" | "HEALTHY";
 }
