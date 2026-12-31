@@ -4,15 +4,20 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
-import { ChannelComparisonChart } from "@/components/charts/AnalyticsCharts";
-import { SkuCm3DivergingChart } from "@/components/charts/BreakdownCharts";
+import dynamic from "next/dynamic";
+
+const ChartSkel = () => <div className="h-64 w-full animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />;
+const ChannelComparisonChart = dynamic(() => import("@/components/charts/AnalyticsCharts").then((m) => m.ChannelComparisonChart), { ssr: false, loading: ChartSkel });
+const SkuCm3DivergingChart = dynamic(() => import("@/components/charts/BreakdownCharts").then((m) => m.SkuCm3DivergingChart), { ssr: false, loading: ChartSkel });
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface ProfData {
   available_channels: string[];
+  period_start?: string;
+  period_end?: string;
   summary: AnalyticsSnapshot["summary"];
   sku_profitability: SkuProfitabilityRow[];
   channel_profitability: ChannelProfitabilityRow[];
@@ -28,8 +33,23 @@ export default function ProfitabilityPage() {
   const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
   const [sortBy, setSortBy] = useState<"net_sales" | "cm1" | "cm2" | "cm3">("cm3");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
-  useEffect(() => { fetch(`/api/analytics/profitability${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setLoadError(null);
+    fetch(`/api/analytics/profitability${buildFilterQuery(filter)}`, { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setData)
+      .catch((err) => {
+        if (!ctrl.signal.aborted) setLoadError(err instanceof Error ? err.message : "Network error");
+      });
+    return () => ctrl.abort();
+  }, [filter, retryKey]);
 
   const toggleSort = (col: "net_sales" | "cm1" | "cm2" | "cm3") => {
     if (sortBy === col) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -52,6 +72,7 @@ export default function ProfitabilityPage() {
     });
   }, [data, query, statusFilter, sortBy, sortDir]);
 
+  if (loadError) return <ErrorState title={t("Could not load profitability data", "Profit data load nahi ho paya")} body={`Error: ${loadError}`} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
   const s = data.summary;
   const cac = data.cac_metrics;
@@ -69,7 +90,7 @@ export default function ProfitabilityPage() {
         }
       />
 
-      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+      <FilterBar value={filter} channels={data.available_channels ?? []} anchorDate={data.period_end || undefined} onChange={setFilter} />
 
       <div className="rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-xs text-brand-950">
         <strong>{t("Simple Formula:", "Aasaan Bhasha Mein:")}</strong>{" "}
@@ -105,6 +126,7 @@ export default function ProfitabilityPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search SKU or product name"
                 placeholder="Search SKU..."
                 className="rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-600 focus:bg-white"
               />
@@ -113,9 +135,9 @@ export default function ProfitabilityPage() {
               {(
                 [
                   { k: "all", label: t("All", "Sab"), count: data.sku_profitability.length, cls: "bg-slate-900 text-white" },
-                  { k: "profit", label: t("Profit", "Munafa"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 >= 0).length, cls: "bg-profit-600 text-white" },
-                  { k: "loss", label: t("Loss", "Ghata"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 < 0).length, cls: "bg-loss-600 text-white" },
-                  { k: "missing", label: t("Add Cost", "Cost Daalo"), count: data.sku_profitability.filter((x) => x.data_quality_flags.includes("UNMATCHED_SKU")).length, cls: "bg-warn-600 text-white" },
+                  { k: "profit", label: t("Profit", "Munafa"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 >= 0).length, cls: "bg-emerald-700 text-white" },
+                  { k: "loss", label: t("Loss", "Ghata"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 < 0).length, cls: "bg-red-700 text-white" },
+                  { k: "missing", label: t("Add Cost", "Cost Daalo"), count: data.sku_profitability.filter((x) => x.data_quality_flags.includes("UNMATCHED_SKU")).length, cls: "bg-amber-800 text-white" },
                 ] as const
               ).map((tab) => (
                 <button
@@ -162,7 +184,15 @@ export default function ProfitabilityPage() {
                   <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.cm2)}<div className="text-[10px] text-slate-600">{formatPct(sku.cm2_pct)}</div></td>
                   <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.ad_spend)}<div className="text-[10px] text-slate-600">Dir {formatINR(sku.ad_spend_direct, true)}</div></td>
                   <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${sku.cm3 === null ? "text-slate-600" : sku.cm3 < 0 ? "text-loss-700" : "text-profit-700"}`}>
-                    {formatINR(sku.cm3)}<div className="text-[10px] font-normal">{formatPct(sku.cm3_pct)}</div>
+                    {formatINR(sku.cm3)}
+                    <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[10px] font-normal">
+                      {sku.cm3_pct !== null && (
+                        <span className="inline-block h-1.5 w-10 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+                          <span className={`block h-full rounded-full ${sku.cm3_pct < 0 ? "bg-red-600" : "bg-emerald-600"}`} style={{ width: `${Math.min(100, Math.abs(sku.cm3_pct) * 2)}%` }} />
+                        </span>
+                      )}
+                      <span>{formatPct(sku.cm3_pct)}</span>
+                    </div>
                   </td>
                   <td className="py-2.5 pl-2">
                     <div className="flex flex-wrap gap-1">
