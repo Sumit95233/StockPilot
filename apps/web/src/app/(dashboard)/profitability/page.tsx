@@ -23,17 +23,29 @@ export default function ProfitabilityPage() {
   const [onlyProblem, setOnlyProblem] = useState(false);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
+  const [sortBy, setSortBy] = useState<"net_sales" | "cm1" | "cm2" | "cm3">("cm3");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
   useEffect(() => { fetch(`/api/analytics/profitability${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
 
+  const toggleSort = (col: "net_sales" | "cm1" | "cm2" | "cm3") => {
+    if (sortBy === col) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortBy(col); setSortDir(col === "cm3" ? "asc" : "desc"); }
+  };
+
   const filtered = useMemo(() => {
     if (!data) return [];
-    return data.sku_profitability.filter((s) => {
+    const list = data.sku_profitability.filter((s) => {
       if (query && !`${s.sku} ${s.product_name}`.toLowerCase().includes(query.toLowerCase())) return false;
       if (onlyProblem && s.data_quality_flags.length === 0) return false;
       return true;
     });
-  }, [data, query, onlyProblem]);
+    return [...list].sort((a, b) => {
+      const av = a[sortBy] ?? 9e12;
+      const bv = b[sortBy] ?? 9e12;
+      return sortDir === "asc" ? av - bv : bv - av;
+    });
+  }, [data, query, onlyProblem, sortBy, sortDir]);
 
   if (!data) return <LoadingState />;
   const s = data.summary;
@@ -93,13 +105,13 @@ export default function ProfitabilityPage() {
             <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="py-2 pr-3">SKU</th>
-                <th className="px-2 py-2 text-right">Net Sales</th>
+                <th className="px-2 py-2 text-right"><button onClick={() => toggleSort("net_sales")} className="hover:text-brand-700">Net Sales {sortBy === "net_sales" ? (sortDir === "asc" ? "↑" : "↓") : ""}</button></th>
                 <th className="px-2 py-2 text-right">COGS</th>
-                <th className="px-2 py-2 text-right">CM1</th>
+                <th className="px-2 py-2 text-right"><button onClick={() => toggleSort("cm1")} className="hover:text-brand-700">CM1 {sortBy === "cm1" ? (sortDir === "asc" ? "↑" : "↓") : ""}</button></th>
                 <th className="px-2 py-2 text-right">Fees/Pkg</th>
-                <th className="px-2 py-2 text-right">CM2</th>
+                <th className="px-2 py-2 text-right"><button onClick={() => toggleSort("cm2")} className="hover:text-brand-700">CM2 {sortBy === "cm2" ? (sortDir === "asc" ? "↑" : "↓") : ""}</button></th>
                 <th className="px-2 py-2 text-right">Ad Spend</th>
-                <th className="px-2 py-2 text-right">CM3</th>
+                <th className="px-2 py-2 text-right"><button onClick={() => toggleSort("cm3")} className="hover:text-brand-700">CM3 {sortBy === "cm3" ? (sortDir === "asc" ? "↑" : "↓") : ""}</button></th>
                 <th className="py-2 pl-2">Flags</th>
               </tr>
             </thead>
