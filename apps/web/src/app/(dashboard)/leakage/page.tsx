@@ -1,15 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import type { LeakageException } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import type { RtoRiskSummary } from "@/lib/engine/rto-risk";
 import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
+function resolveActionLink(code: string): { href: string; label: string } {
+  if (/FEE|SETTLEMENT|REFUND_MISMATCH|ORPHAN/.test(code)) return { href: "/reconciliation", label: "Raise Claim Ticket" };
+  if (/COGS|UNMATCHED/.test(code)) return { href: "/uploads", label: "Upload SKU Costs" };
+  if (/SKU|MARGIN/.test(code)) return { href: "/profitability", label: "Inspect SKU" };
+  return { href: "/simulator", label: "Simulate Fix" };
+}
+
 export default function LeakagePage() {
   const [exceptions, setExceptions] = useState<LeakageException[] | null>(null);
   const [filter, setFilter] = useState<string>("ALL");
+  const [openOnly, setOpenOnly] = useState(false);
+  const [search, setSearch] = useState("");
   const [rtoRisk, setRtoRisk] = useState<RtoRiskSummary | null>(null);
 
   useEffect(() => {
@@ -27,11 +37,21 @@ export default function LeakagePage() {
     setExceptions(d.alerts);
   }
 
+  const visible = useMemo(() => {
+    if (!exceptions) return [];
+    const q = search.trim().toLowerCase();
+    return exceptions.filter((e) => {
+      if (filter !== "ALL" && e.code !== filter) return false;
+      if (openOnly && e.acknowledged) return false;
+      if (q && !`${e.code} ${e.entity_id} ${e.what_happened} ${e.recommended_action}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [exceptions, filter, openOnly, search]);
+
   if (!exceptions) return <LoadingState />;
   const open = exceptions.filter((e) => !e.acknowledged);
   const totalImpact = open.reduce((a, e) => a + e.estimated_impact, 0);
   const codes = ["ALL", ...Array.from(new Set(exceptions.map((e) => e.code)))];
-  const visible = filter === "ALL" ? exceptions : exceptions.filter((e) => e.code === filter);
 
   return (
     <div className="space-y-6">
@@ -89,9 +109,16 @@ export default function LeakagePage() {
       )}
 
       <SectionCard
-        title="Prioritised Exception Queue"
+        title={`Prioritised Exception Queue (${visible.length})`}
         action={
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="relative">
+              <Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search SKU / reason..." className="w-40 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" />
+            </label>
+            <button onClick={() => setOpenOnly(!openOnly)} className={`rounded-md border px-2.5 py-1 text-[10px] font-semibold ${openOnly ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-600"}`}>
+              {openOnly ? "Open Only ✓" : "Show Open Only"}
+            </button>
             {codes.map((c) => (
               <button
                 key={c}
@@ -105,32 +132,43 @@ export default function LeakagePage() {
         }
       >
         <div className="space-y-3">
-          {visible.map((ex) => (
-            <div key={ex.id} className={`rounded-xl border p-4 transition ${ex.acknowledged ? "border-slate-200 bg-slate-50 opacity-70" : "border-slate-200 bg-white"}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <SeverityBadge severity={ex.severity} />
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">{ex.code}</span>
-                  <span className="text-xs text-slate-500">{ex.entity_type}: <strong className="font-mono text-slate-800">{ex.entity_id}</strong></span>
+          {visible.map((ex) => {
+            const action = resolveActionLink(ex.code);
+            return (
+              <div key={ex.id} className={`rounded-xl border p-4 transition ${ex.acknowledged ? "border-slate-200 bg-slate-50 opacity-70" : "border-slate-200 bg-white"}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SeverityBadge severity={ex.severity} />
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">{ex.code}</span>
+                    <span className="text-xs text-slate-500">{ex.entity_type}: <strong className="font-mono text-slate-800">{ex.entity_id}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-semibold text-loss-700">{formatINR(ex.estimated_impact)}</span>
+                    <button
+                      onClick={() => toggleAck(ex.id, !ex.acknowledged)}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+                        ex.acknowledged ? "border-profit-600/30 bg-profit-50 text-profit-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {ex.acknowledged ? "Resolved" : "Mark Seen"}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-sm font-semibold text-loss-700">{formatINR(ex.estimated_impact)}</span>
-                  <button
-                    onClick={() => toggleAck(ex.id, !ex.acknowledged)}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
-                      ex.acknowledged ? "border-profit-600/30 bg-profit-50 text-profit-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    {ex.acknowledged ? "Resolved" : "Mark Seen"}
-                  </button>
+                <p className="mt-2 text-sm font-semibold text-slate-900">{ex.what_happened}</p>
+                <p className="mt-1 text-xs text-slate-600"><strong>Why:</strong> {ex.why_it_happened}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-brand-700"><strong>Action:</strong> {ex.recommended_action}</p>
+                  <Link href={action.href} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100">
+                    {action.label} <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
               </div>
-              <p className="mt-2 text-sm font-semibold text-slate-900">{ex.what_happened}</p>
-              <p className="mt-1 text-xs text-slate-600"><strong>Why:</strong> {ex.why_it_happened}</p>
-              <p className="mt-1 text-xs text-brand-700"><strong>Action:</strong> {ex.recommended_action}</p>
-            </div>
-          ))}
+            );
+          })}
+          {visible.length === 0 && (
+            <div className="py-8 text-center text-xs text-slate-500">No exceptions match the current filter.</div>
+          )}
         </div>
       </SectionCard>
     </div>

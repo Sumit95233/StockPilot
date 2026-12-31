@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
 import { ChannelRtoChart } from "@/components/charts/BreakdownCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
+import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface SalesData {
@@ -22,19 +24,26 @@ interface SalesData {
 export default function SalesPage() {
   const [data, setData] = useState<SalesData | null>(null);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
   useEffect(() => { fetch(`/api/analytics/sales${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
   if (!data) return <LoadingState />;
 
   const s = data.summary;
   const totalPrepaid = data.channel_profitability.reduce((a, c) => a + c.prepaid_orders, 0);
   const totalCod = data.channel_profitability.reduce((a, c) => a + c.cod_orders, 0);
+  const extra = buildFilterQuery(filter);
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Area 1 • Sales Analytics"
         title="Orders, Revenue & Channel Mix"
-        description="Kitne orders aaye, kaunse products zyada bike, aur gross se net revenue kitna bana."
+        description="Kitne orders aaye, kaunse products zyada bike, aur gross se net revenue kitna bana. Click any SKU for unit economics."
+        actions={
+          <a href={`/api/reports/export?type=channel${extra ? "&" + extra.slice(1) : ""}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <Download className="h-3.5 w-3.5" /> Export Channel CSV
+          </a>
+        }
       />
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -54,7 +63,7 @@ export default function SalesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <SectionCard className="xl:col-span-2" title="Top-Selling Products (SKUs)" subtitle="Ranked by gross sales volume">
+        <SectionCard className="xl:col-span-2" title="Top-Selling Products (SKUs)" subtitle="Ranked by gross sales volume • Click row for CM1/CM2/CM3 & Break-Even ROAS">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
@@ -69,7 +78,7 @@ export default function SalesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 tabular-nums">
                 {data.top_skus.map((sku) => (
-                  <tr key={sku.sku} className="hover:bg-slate-50">
+                  <tr key={sku.sku} onClick={() => setSelectedSku(sku)} className="cursor-pointer hover:bg-brand-50/50">
                     <td className="py-2.5 pr-3">
                       <div className="font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
                       <div className="text-[11px] text-slate-500">{sku.product_name}</div>
@@ -110,6 +119,7 @@ export default function SalesPage() {
           </div>
         </SectionCard>
       </div>
+      <SkuDetailDrawer sku={selectedSku} onClose={() => setSelectedSku(null)} />
     </div>
   );
 }

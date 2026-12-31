@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { Check, Copy, RotateCcw, Sparkles } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -43,11 +43,17 @@ const PRESETS: { label: string; desc: string; value: ScenarioInput }[] = [
     desc: "Pause bleeds + 5pt RTO cut + 5% price + 5% COGS",
     value: { adSpendDeltaPct: -10, pauseNegativeCm3Skus: true, rtoReductionPts: 5, priceDeltaPct: 5, cogsDeltaPct: -5, recoverFeeOverchargesPct: 100 },
   },
+  {
+    label: "Ad Efficiency",
+    desc: "Cut remaining ad spend 20% + pause bleeders",
+    value: { adSpendDeltaPct: -20, pauseNegativeCm3Skus: true, rtoReductionPts: 0, priceDeltaPct: 0, cogsDeltaPct: 0, recoverFeeOverchargesPct: 0 },
+  },
 ];
 
 export default function SimulatorPage() {
   const [snap, setSnap] = useState<AnalyticsSnapshot | null>(null);
   const [input, setInput] = useState<ScenarioInput>(PRESETS[0].value);
+  const [copiedPlan, setCopiedPlan] = useState(false);
 
   useEffect(() => {
     fetch("/api/analytics/profitability")
@@ -56,6 +62,26 @@ export default function SimulatorPage() {
   }, []);
 
   const result = useMemo(() => (snap ? runWhatIfScenario(snap, input) : null), [snap, input]);
+
+  async function copyTurnaroundPlan() {
+    if (!result) return;
+    const msg = [
+      "*StockPilot What-If Turnaround Plan*",
+      `Baseline CM3: ${formatINR(result.baseline_cm3)} → Simulated CM3: *${formatINR(result.simulated_cm3)}* (${formatPct(result.projected_margin_pct)})`,
+      `Profit Unlocked: *+${formatINR(result.profit_unlocked)}*`,
+      "",
+      "*Levers Selected:*",
+      `• Pause Negative-CM3 Ads: ${input.pauseNegativeCm3Skus ? `Yes (${result.paused_sku_count} SKUs)` : "No"}`,
+      `• Remaining Ad Spend Δ: ${input.adSpendDeltaPct}%`,
+      `• RTO Reduction: −${input.rtoReductionPts} pts`,
+      `• Price Change: ${input.priceDeltaPct > 0 ? "+" : ""}${input.priceDeltaPct}%`,
+      `• COGS Change: ${input.cogsDeltaPct > 0 ? "+" : ""}${input.cogsDeltaPct}%`,
+      `• Fee Overcharge Recovery: ${input.recoverFeeOverchargesPct}%`,
+    ].join("\n");
+    await navigator.clipboard.writeText(msg);
+    setCopiedPlan(true);
+    setTimeout(() => setCopiedPlan(false), 1800);
+  }
 
   if (!snap || !result) return <LoadingState label="Loading live workspace economics..." />;
 
@@ -75,12 +101,21 @@ export default function SimulatorPage() {
         title="What-If Profit Simulator"
         description="Stress-test ad cuts, RTO fixes, pricing adjustments, COGS negotiations, and marketplace fee claims directly on your live CM3 numbers."
         actions={
-          <button
-            onClick={() => setInput(DEFAULT_SCENARIO)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset Baseline
-          </button>
+          <>
+            <button
+              onClick={copyTurnaroundPlan}
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-profit-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-profit-700"
+            >
+              {copiedPlan ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedPlan ? "Copied Plan!" : "Copy Plan for WhatsApp"}
+            </button>
+            <button
+              onClick={() => setInput(DEFAULT_SCENARIO)}
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Reset Baseline
+            </button>
+          </>
         }
       />
 

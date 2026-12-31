@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 8 — Flagship Showcase, CA Audit Pack & Ops Command Center)
+- Revamped **`/welcome`** product showcase with live Health Score, recoverable overcharges KPI, clickable deep-links for all 5 Core Intelligence Areas, 6-step process, and production Security/DPDP trust strip (`Neon PostgreSQL 3-Zone`, `Private Blob + scrypt Auth`, `Exact Integer-Paise Math`, `DPDP Portability`).
+- Upgraded **`/reports/print`** into a full **CA & Board Audit Pack** with Health Score badge, Contribution Margin P&L bridge, Channel Breakdown, Reconciliation & Cash-Flow Audit (`Overcharged`, `Pending SLA`, `TCS/TDS`, `Bank Payout`), Top-10 SKU Unit Economics, Leakage Actions, and timestamped footer.
+- Enhanced **`/leakage`** with search input, `Show Open Only` toggle, and direct action deep-links (`Raise Claim Ticket`, `Upload SKU Costs`, `Inspect SKU`, `Simulate Fix`).
+- Upgraded **`/simulator`** with a 4th preset (`Ad Efficiency`) and **1-Click Copy Plan for WhatsApp** turnaround brief.
+- Upgraded **`/sales`** with clickable `SkuDetailDrawer` unit-economics drilldown and filtered Channel CSV export.
+- Added **Workspace Access & DPDP Data Portability** card on **`/settings`** displaying active signed session, auth backend, backup export, and account switch link.
+- Added 4 new contract tests in `apps/web/src/lib/engine/tests/wave8.test.mjs` (**18/18** web tests passing).
+
 ### Added (Wave 7 — Excel .xlsx Uploads, Cash-Recovery Disputes, Health Score & WhatsApp Ops)
 - **Direct Excel (`.xlsx`) uploads** in web UI via lightweight `read-excel-file/node` (`apps/web/src/lib/engine/excel.ts`) — safely replaces heavy/vulnerable `exceljs`, converts Sheet 1 to canonical RFC-4180 CSV, and archives the **original `.xlsx` binary** in private Vercel Blob (`blob.ts` updated for `string | Buffer`).
 - **1-Click Marketplace Dispute / Claim Ticket Generator** (`disputes.ts`) embedded directly in `/reconciliation` for `OVERCHARGED`, `REFUND_MISMATCH`, `PENDING_SETTLEMENT`, and `ORPHAN_SETTLEMENT` rows with exact `order_id`, `settlement_id`, `utr_reference`, and ₹ claim copy-to-clipboard modal.
