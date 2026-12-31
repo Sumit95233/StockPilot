@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
+import { ChannelRtoChart } from "@/components/charts/BreakdownCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
@@ -42,9 +43,14 @@ export default function SalesPage() {
         <KpiCard label="Net Realized Sales" value={formatINR(s.net_sales)} sublabel={`${formatPct((s.net_sales / (s.gross_sales || 1)) * 100)} realization`} tone="profit" />
       </div>
 
-      <SectionCard title="Sales & Margin Trend" subtitle={`${data.period_start} to ${data.period_end}`}>
-        <TrendAreaChart rows={data.daily_trend} />
-      </SectionCard>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <SectionCard className="xl:col-span-2" title="Sales & Margin Trend" subtitle={`${data.period_start} to ${data.period_end}`}>
+          <TrendAreaChart rows={data.daily_trend} />
+        </SectionCard>
+        <SectionCard title="RTO Rate vs Alert Threshold" subtitle="Channels above 20% highlighted in red">
+          <ChannelRtoChart rows={data.channel_profitability} thresholdPct={20} />
+        </SectionCard>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <SectionCard className="xl:col-span-2" title="Top-Selling Products (SKUs)" subtitle="Ranked by gross sales volume">
