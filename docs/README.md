@@ -43,3 +43,8 @@ Single source of truth for **StockPilot** product planning, architecture, metric
 - [Seller Channel Export Guide](workflows/channel-export-guide.md) — Export steps for Amazon, Flipkart, Myntra, Shopify & Tally/Vyapar
 - [Canonical Error Code Catalog](api/error-codes.md) — Upload validation & HTTP API error codes
 - [India DPDP Act Checklist](deployment/dpdp-compliance-checklist.md) — SME data privacy & portability readiness
+
+## Wave 5 — API Specs & Operations
+- [OpenAPI 3.1 Spec](api/openapi.yaml) — Full machine-readable API reference
+- [Pilot Onboarding Playbook](deployment/pilot-onboarding-playbook.md) — Step-by-step guide for Sellers #1–#3
+- [Local Docker Postgres Guide](deployment/local-postgres-guide.md) — One-command 3-zone DB setup

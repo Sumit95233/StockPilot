@@ -39,3 +39,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Signed `HttpOnly` HMAC cookie session API (`/api/auth/session`) and interactive **Sign-In / RBAC Role Switcher** (`/login`).
 - Executive **Product Showcase Tour** (`/welcome`) presenting the 5 Core Areas, 6-Step Process, and live workspace metrics.
 - Zero-dependency Node unit test suite (`npm test`) wired into `StockPilot CI`.
+
+### Added (Wave 5 — Enterprise Readiness & Unit Economics Depth)
+- Fixed missing `reconciliation_summary` in `/api/analytics/profitability` causing a client crash on `/simulator` (caught by Playwright browser check) + added regression test.
+- `docker-compose.yml` for one-command local PostgreSQL 16 (3-zone schemas + RLS + demo seed) & root `Makefile`.
+- Python `pricing.py` (break-even price, max CAC, min ROAS) + `rto_analyzer.py` (COD vs Prepaid risk matrix) + `fee_audit.py` worker + tests (**26/26 Python tests**).
+- Live `/api/analytics/rto-risk` endpoint + **COD vs Prepaid RTO Risk Matrix** table on `/leakage`.
+- Live **Break-Even Price, Max CAC/Unit & Min ROAS** card inside `SkuDetailDrawer`.
+- Branded `error.tsx`, `not-found.tsx`, `robots.ts`, `sitemap.ts`, `docs/api/openapi.yaml`, `pilot-onboarding-playbook.md`, and `local-postgres-guide.md`.

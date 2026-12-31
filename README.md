@@ -10,7 +10,7 @@
 
 **MVP Modular Monolith Built & Verified (Phases 1–4 Working Foundation)**
 
-- **Web App (pps/web/):** Next.js 15 + TypeScript + Tailwind + Recharts — 13 live interactive pages (incl. What-If Profit Simulator, Ask StockPilot, Product Tour, Role Switcher & Printable CA Report) + 16 API routes (auto-seeded with synthetic Indian D2C demo data, live CSV uploads, error reports, SHA-256 duplicate protection, and CSV exports matching dashboard totals).
+- **Web App (pps/web/):** Next.js 15 + TypeScript + Tailwind + Recharts — 13 live interactive pages (incl. What-If Profit Simulator, Ask StockPilot, Product Tour, Role Switcher & Printable CA Report) + 17 API routes (incl. COD vs Prepaid RTO Risk Matrix) (auto-seeded with synthetic Indian D2C demo data, live CSV uploads, error reports, SHA-256 duplicate protection, and CSV exports matching dashboard totals).
 - **Data Engine (services/data-engine/):** Python exact Decimal pipeline (ingestion, validation, cleaning, mapping, reconciliation, CM1/CM2/CM3 profitability, inventory preview, leakage intelligence, exporters, CLI) — **9/9 golden tests (TC-01–TC-09) passing** with **100% parity** vs TypeScript integer-paise engine.
 - **Database (database/migrations/):** Complete 3-zone PostgreSQL schema (core, 
 aw, cleaned, nalytics, ops), indexes, and Row-Level Security policies.
