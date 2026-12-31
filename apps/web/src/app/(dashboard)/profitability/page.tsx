@@ -5,6 +5,7 @@ import { Download, Search } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart } from "@/components/charts/AnalyticsCharts";
+import { SkuCm3DivergingChart } from "@/components/charts/BreakdownCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
@@ -73,9 +74,14 @@ export default function ProfitabilityPage() {
         <KpiCard label="Negative-CM3 SKUs" value={String(s.negative_margin_sku_count)} sublabel={`${s.unmatched_sku_count} unmatched SKU missing COGS`} tone={s.negative_margin_sku_count > 0 ? "loss" : "profit"} />
       </div>
 
-      <SectionCard title="Channel Profitability Breakdown" subtitle="Compare margin erosion across marketplaces">
-        <ChannelComparisonChart rows={data.channel_profitability} />
-      </SectionCard>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <SectionCard title="Channel Profitability Breakdown" subtitle="Compare margin erosion across marketplaces">
+          <ChannelComparisonChart rows={data.channel_profitability} />
+        </SectionCard>
+        <SectionCard title="SKU Winners vs Bleeders (CM3)" subtitle="Mapped SKUs ranked from largest CM3 loss to highest profit">
+          <SkuCm3DivergingChart rows={data.sku_profitability} />
+        </SectionCard>
+      </div>
 
       <SectionCard
         title="SKU Unit Economics Table"

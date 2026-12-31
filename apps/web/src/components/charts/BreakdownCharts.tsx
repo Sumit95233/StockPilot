@@ -12,8 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { ChannelProfitabilityRow, ReconciliationSummary } from "@/types/stockpilot";
-import { formatChannel } from "@/lib/format";
+import type { ChannelProfitabilityRow, ReconciliationSummary, SkuProfitabilityRow } from "@/types/stockpilot";
+import { formatChannel, formatINR } from "@/lib/format";
 
 const axisStyle = { fontSize: 11, fill: "#64748B" };
 
@@ -70,6 +70,32 @@ export function ReconStatusChart({ summary }: { summary: ReconciliationSummary }
           <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.name} fill={d.color} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function SkuCm3DivergingChart({ rows }: { rows: SkuProfitabilityRow[] }) {
+  const data = rows
+    .filter((s) => s.cm3 !== null)
+    .map((s) => ({ sku: s.sku, cm3: s.cm3 ?? 0, name: s.product_name }))
+    .sort((a, b) => a.cm3 - b.cm3);
+
+  return (
+    <div className="h-64 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} layout="vertical" margin={{ top: 6, right: 20, left: 20, bottom: 6 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+          <XAxis type="number" tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
+          <YAxis type="category" dataKey="sku" width={104} tick={{ fontSize: 10, fill: "#334155" }} axisLine={false} tickLine={false} />
+          <ReferenceLine x={0} stroke="#64748B" />
+          <Tooltip formatter={(v: number) => [formatINR(v), "CM3 Contribution"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Bar dataKey="cm3" radius={[0, 4, 4, 0]} isAnimationActive={false}>
+            {data.map((d) => (
+              <Cell key={d.sku} fill={d.cm3 < 0 ? "#DC2626" : "#059669"} />
             ))}
           </Bar>
         </BarChart>
