@@ -40,7 +40,7 @@ export default function InventoryPage() {
     return () => ctrl.abort();
   }, [retryKey]);
 
-  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
+  if (error) return <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
 
   function downloadReorderPo() {

@@ -61,7 +61,7 @@ export default function ReportsPage() {
         }
       />
 
-      {error && <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />}
+      {error && <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />}
 
       <FilterBar value={filter} channels={channels} anchorDate={periodEnd} onChange={setFilter} />
 

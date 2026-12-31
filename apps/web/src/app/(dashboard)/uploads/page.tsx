@@ -112,7 +112,7 @@ export default function UploadsPage() {
     }
   }
 
-  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
+  if (error) return <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!uploads) return <LoadingState />;
 
   return (

@@ -111,7 +111,7 @@ export default function InsightsPage() {
     setTimeout(() => setCopiedWa(false), 1800);
   }
 
-  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
+  if (error) return <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
 
   const s = data.summary;

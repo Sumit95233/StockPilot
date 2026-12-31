@@ -53,7 +53,7 @@ export default function SettingsPage() {
     setSaved(true);
   }
 
-  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
+  if (error) return <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!cfg) return <LoadingState />;
 
   return (

@@ -69,7 +69,7 @@ export default function LeakagePage() {
     });
   }, [exceptions, filter, openOnly, search]);
 
-  if (error) return <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />;
+  if (error) return <ErrorState body={error} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!exceptions) return <LoadingState />;
   const open = exceptions.filter((e) => !e.acknowledged);
   const totalImpact = open.reduce((a, e) => a + e.estimated_impact, 0);
