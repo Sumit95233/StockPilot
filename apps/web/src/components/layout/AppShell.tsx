@@ -15,6 +15,9 @@ import {
   Menu,
   RefreshCw,
   Settings,
+  Sliders,
+  Sparkles,
+  ShieldCheck,
   TrendingUp,
   UploadCloud,
   X,
@@ -30,6 +33,7 @@ const NAV_GROUPS = [
       { href: "/inventory", label: "Inventory", icon: Boxes, tag: "Preview" },
       { href: "/reconciliation", label: "Reconciliation", icon: GitCompareArrows },
       { href: "/insights", label: "BI & Alerts", icon: Lightbulb },
+      { href: "/simulator", label: "Profit Simulator", icon: Sliders, tag: "New" },
     ],
   },
   {
@@ -39,6 +43,8 @@ const NAV_GROUPS = [
       { href: "/uploads", label: "Upload Center", icon: UploadCloud },
       { href: "/reports", label: "Reports & Exports", icon: FileDown },
       { href: "/settings", label: "Workspace Settings", icon: Settings },
+      { href: "/welcome", label: "Product Tour", icon: Sparkles },
+      { href: "/login", label: "Sign In / Role", icon: ShieldCheck },
     ],
   },
 ];
