@@ -3,14 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import type { LeakageException } from "@/types/stockpilot";
-import { formatINR } from "@/lib/format";
+import { formatChannel, formatINR, formatPct } from "@/lib/format";
+import type { RtoRiskSummary } from "@/lib/engine/rto-risk";
 import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 export default function LeakagePage() {
   const [exceptions, setExceptions] = useState<LeakageException[] | null>(null);
   const [filter, setFilter] = useState<string>("ALL");
+  const [rtoRisk, setRtoRisk] = useState<RtoRiskSummary | null>(null);
 
-  useEffect(() => { fetch("/api/alerts").then((r) => r.json()).then((d) => setExceptions(d.alerts)); }, []);
+  useEffect(() => {
+    fetch("/api/alerts").then((r) => r.json()).then((d) => setExceptions(d.alerts));
+    fetch("/api/analytics/rto-risk").then((r) => r.json()).then(setRtoRisk);
+  }, []);
 
   async function toggleAck(id: string, ack: boolean) {
     const res = await fetch("/api/alerts", {
@@ -42,6 +47,46 @@ export default function LeakagePage() {
         <KpiCard label="Critical Severity" value={String(open.filter((e) => e.severity === "critical").length)} tone="loss" />
         <KpiCard label="High Severity" value={String(open.filter((e) => e.severity === "high").length)} tone="warn" />
       </div>
+
+      {rtoRisk && rtoRisk.matrix.length > 0 && (
+        <SectionCard
+          title="COD vs Prepaid RTO Risk Matrix"
+          subtitle={`COD RTO ${formatPct(rtoRisk.cod_rto_rate_pct)} vs Prepaid RTO ${formatPct(rtoRisk.prepaid_rto_rate_pct)} — pinpoint high-risk payment modes`}
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="py-2 pr-3">Channel</th>
+                  <th className="px-2 py-2">Payment Mode</th>
+                  <th className="px-2 py-2 text-right">Shipped</th>
+                  <th className="px-2 py-2 text-right">RTO Orders</th>
+                  <th className="px-2 py-2 text-right">RTO Rate</th>
+                  <th className="px-2 py-2 text-right">Return Rate</th>
+                  <th className="py-2 pl-2">Risk</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 tabular-nums">
+                {rtoRisk.matrix.map((row) => (
+                  <tr key={`${row.channel}-${row.payment_mode}`} className="hover:bg-slate-50">
+                    <td className="py-2 pr-3 font-medium text-slate-900">{formatChannel(row.channel)}</td>
+                    <td className="px-2 py-2 uppercase text-slate-600">{row.payment_mode}</td>
+                    <td className="px-2 py-2 text-right">{row.shipped_orders}</td>
+                    <td className="px-2 py-2 text-right">{row.rto_orders}</td>
+                    <td className="px-2 py-2 text-right font-mono font-semibold">{formatPct(row.rto_rate_pct)}</td>
+                    <td className="px-2 py-2 text-right font-mono">{formatPct(row.return_rate_pct)}</td>
+                    <td className="py-2 pl-2">
+                      <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${row.risk_level === "HIGH" ? "bg-loss-50 text-loss-700" : row.risk_level === "MEDIUM" ? "bg-warn-50 text-warn-700" : "bg-profit-50 text-profit-700"}`}>
+                        {row.risk_level}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+      )}
 
       <SectionCard
         title="Prioritised Exception Queue"
