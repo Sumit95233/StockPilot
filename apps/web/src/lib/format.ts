@@ -12,6 +12,12 @@ const inrCompactFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
+export function formatINRTick(value: number): string {
+  const rounded = Math.round(value / 1000);
+  if (rounded === 0) return "₹0k";
+  return rounded < 0 ? `-₹${Math.abs(rounded)}k` : `₹${rounded}k`;
+}
+
 export function formatINR(value: number | null | undefined, compact = false): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   return compact ? inrCompactFormatter.format(value) : inrFormatter.format(value);

@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ChannelProfitabilityRow, ReconciliationSummary, SkuProfitabilityRow } from "@/types/stockpilot";
-import { formatChannel, formatINR } from "@/lib/format";
+import { formatChannel, formatINR, formatINRTick } from "@/lib/format";
 
 const axisStyle = { fontSize: 11, fill: "#64748B" };
 
@@ -89,7 +89,7 @@ export function SkuCm3DivergingChart({ rows }: { rows: SkuProfitabilityRow[] }) 
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 6, right: 20, left: 20, bottom: 6 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
-          <XAxis type="number" tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
+          <XAxis type="number" tick={axisStyle} tickFormatter={formatINRTick} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
           <YAxis type="category" dataKey="sku" width={104} tick={{ fontSize: 10, fill: "#334155" }} axisLine={false} tickLine={false} />
           <ReferenceLine x={0} stroke="#64748B" />
           <Tooltip formatter={(v: number) => [formatINR(v), "CM3 Contribution"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
@@ -115,7 +115,7 @@ export function SimulatorBridgeChart({
         <BarChart data={data} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
           <XAxis dataKey="name" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
-          <YAxis tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+          <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip formatter={(v: number) => [formatINR(v), "Impact"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
           <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>

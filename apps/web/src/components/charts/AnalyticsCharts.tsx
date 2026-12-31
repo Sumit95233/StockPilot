@@ -16,7 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ChannelProfitabilityRow, DailyTrendRow } from "@/types/stockpilot";
-import { formatChannel, formatINR } from "@/lib/format";
+import { formatChannel, formatINR, formatINRTick } from "@/lib/format";
 
 const axisStyle = { fontSize: 11, fill: "#64748B" };
 
@@ -56,7 +56,7 @@ export function WaterfallChart({
         <BarChart data={data} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
           <XAxis dataKey="stage" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
-          <YAxis tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+          <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
             formatter={(value: number) => [formatINR(value), "Impact"]}
@@ -87,7 +87,7 @@ export function TrendAreaChart({ rows }: { rows: DailyTrendRow[] }) {
         <AreaChart data={data} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
           <XAxis dataKey="date" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
-          <YAxis tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+          <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
             formatter={(value: number, name: string) => [formatINR(value), name]}
@@ -118,7 +118,7 @@ export function ChannelComparisonChart({ rows }: { rows: ChannelProfitabilityRow
         <BarChart data={data} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
           <XAxis dataKey="channel" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
-          <YAxis tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+          <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
             formatter={(value: number, name: string) => [formatINR(value), name]}
