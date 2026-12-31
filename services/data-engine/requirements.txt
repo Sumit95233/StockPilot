@@ -1,0 +1,4 @@
+# Core engine uses Python 3.11+ stdlib (exact Decimal precision).
+pandas>=2.2
+openpyxl>=3.1
+pytest>=8.0
