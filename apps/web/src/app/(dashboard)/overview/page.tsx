@@ -240,10 +240,10 @@ export default function OverviewPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label={t("CM3 (True Profit)", "CM3 (Asli Munafa)")} helpKey="cm3" value={formatINR(s.cm3)} sublabel={`${formatPct(s.cm3_pct)} • Ads ${formatINR(s.ad_spend, true)}`} tone={s.cm3 >= 0 ? "profit" : "loss"} badge="True Profit" />
-        <KpiCard label={t("RTO / COD Loss", "RTO / COD Nuksan")} helpKey="rto" value={formatINR(s.rto_cod_impact)} sublabel={`${s.rto_orders} RTO orders (${formatPct(s.rto_rate_pct)})`} tone={s.rto_rate_pct > 20 ? "loss" : "warn"} badge="Leakage" />
-        <KpiCard label={t("Net Fee Variance", "Zyada Kati Fee")} helpKey="fee_variance" value={formatINR(s.fee_variance)} sublabel={`${data.reconciliation_summary.overcharged_count} overcharged • ${data.reconciliation_summary.undercharged_count} under`} tone={s.fee_variance > 0 ? "loss" : "profit"} badge="Area 4" />
-        <KpiCard label={t("Pending Payout Gap", "Atka Hua Paisa")} helpKey="pending_sla" value={formatINR(s.settlement_gap_inr)} sublabel={`${data.reconciliation_summary.pending_settlement_count} orders past SLA • ${s.negative_margin_sku_count} neg-CM3 SKUs`} tone={s.settlement_gap_inr > 0 ? "warn" : "default"} />
+        <KpiCard label={t("CM3 (True Profit)", "CM3 (Asli Munafa)")} helpKey="cm3" helpTop value={formatINR(s.cm3)} sublabel={`${formatPct(s.cm3_pct)} • Ads ${formatINR(s.ad_spend, true)}`} tone={s.cm3 >= 0 ? "profit" : "loss"} />
+        <KpiCard label={t("RTO / COD Loss", "RTO / COD Nuksan")} helpKey="rto" helpTop value={formatINR(s.rto_cod_impact)} sublabel={`${s.rto_orders} RTO orders (${formatPct(s.rto_rate_pct)})`} tone={s.rto_rate_pct > 20 ? "loss" : "warn"} badge="Leakage" />
+        <KpiCard label={t("Net Fee Variance", "Zyada Kati Fee")} helpKey="fee_variance" helpTop value={formatINR(s.fee_variance)} sublabel={`${data.reconciliation_summary.overcharged_count} overcharged • ${data.reconciliation_summary.undercharged_count} under`} tone={s.fee_variance > 0 ? "loss" : "profit"} badge="Area 4" />
+        <KpiCard label={t("Pending Payout Gap", "Atka Hua Paisa")} helpKey="pending_sla" helpTop value={formatINR(s.settlement_gap_inr)} sublabel={`${data.reconciliation_summary.pending_settlement_count} orders past SLA • ${s.negative_margin_sku_count} neg-CM3 SKUs`} tone={s.settlement_gap_inr > 0 ? "warn" : "default"} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
