@@ -6,6 +6,7 @@ import { Check, Copy, Download, Lightbulb, MessageSquare, Send, Sparkles, Trash2
 import type { AnalyticsSnapshot, LeakageException, ReconciliationSummary } from "@/types/stockpilot";
 import { formatWhatsAppBrief } from "@/lib/engine/digest";
 import { formatINR, formatPct } from "@/lib/format";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface AskResp {
@@ -28,6 +29,7 @@ const SAMPLE_PROMPTS = [
 ];
 
 export default function InsightsPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<{
     summary: AnalyticsSnapshot["summary"];
     reconciliation_summary: ReconciliationSummary;
@@ -101,7 +103,7 @@ export default function InsightsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Area 5 • Business Intelligence & AI"
-        title="What Happened, Why & What Action To Take"
+        title={t("Ask AI & Smart Business Actions", "AI Se Puchho & Sahi Action Lo")}
         description="Every insight is grounded strictly in reconciled Analytics Zone calculations — zero hallucinated numbers."
         actions={
           <>
@@ -120,8 +122,8 @@ export default function InsightsPage() {
       />
 
       <SectionCard
-        title="Ask StockPilot (Multi-Turn Grounded Q&A)"
-        subtitle="Ask in English or Hinglish; answers pull exact figures from your Analytics Zone"
+        title={t("Ask StockPilot in Simple English or Hinglish", "Apni Bhasha Mein Sawal Puchho (100% Sahi Data)")}
+        subtitle={t("Tap any starter question below or type your own — zero made-up numbers", "Neeche kisi bhi sawal pe click karo ya apna sawal likho — bilkul sahi ₹ jawab")}
         action={
           history.length > 0 ? (
             <button onClick={() => setHistory([])} className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-loss-700">
