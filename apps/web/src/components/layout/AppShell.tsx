@@ -187,9 +187,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-slate-900">{workspaceName}</span>
+              <span className="max-w-[165px] truncate text-sm font-semibold text-slate-900 sm:max-w-none">{workspaceName}</span>
               {isDemo && (
-                <span className="rounded-md bg-warn-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warn-700 ring-1 ring-inset ring-warn-600/20">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-warn-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warn-700 ring-1 ring-inset ring-warn-600/20">
                   Demo Data
                 </span>
               )}

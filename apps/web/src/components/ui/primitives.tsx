@@ -85,16 +85,16 @@ export function KpiCard({
   }[tone];
 
   return (
-    <div className={`rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-4 shadow-card`}>
+    <div className={`overflow-hidden rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-slate-500">{label}</span>
         {badge && (
-          <span className="shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 sm:inline-flex">
             {badge}
           </span>
         )}
       </div>
-      <div className={`mt-2 font-mono text-xl font-semibold tracking-tight tabular-nums ${toneText}`}>
+      <div className={`mt-2 whitespace-nowrap font-mono text-lg font-semibold tracking-tight tabular-nums sm:text-xl ${toneText}`}>
         {value}
       </div>
       {sublabel && <p className="mt-1 text-xs text-slate-500">{sublabel}</p>}
