@@ -86,6 +86,33 @@ export function SkuDetailDrawer({
             </div>
           </div>
 
+          {(() => {
+            const activeUnits = Math.max(0, sku.units_ordered - sku.units_cancelled - sku.units_rto - sku.units_returned);
+            const avgSell = activeUnits > 0 ? sku.net_sales / activeUnits : 0;
+            const unitCostAll = activeUnits > 0 && sku.cogs !== null ? (sku.cogs + sku.variable_fees) / activeUnits : null;
+            const maxCac = sku.cm2 !== null && activeUnits > 0 ? Math.max(0, sku.cm2 / activeUnits) : null;
+            const minRoas = sku.cm2 !== null && sku.cm2 > 0 ? sku.net_sales / sku.cm2 : null;
+            return (
+              <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px]">
+                <div>
+                  <div className="text-slate-500">Break-Even</div>
+                  <div className="mt-0.5 font-mono font-semibold text-slate-900">{unitCostAll !== null ? formatINR(unitCostAll) : "—"}</div>
+                  <div className="text-[9px] text-slate-400">Avg {formatINR(avgSell)}</div>
+                </div>
+                <div>
+                  <div className="text-slate-500">Max CAC / Unit</div>
+                  <div className="mt-0.5 font-mono font-semibold text-brand-700">{maxCac !== null ? formatINR(maxCac) : "—"}</div>
+                  <div className="text-[9px] text-slate-400">CM2 ceiling</div>
+                </div>
+                <div>
+                  <div className="text-slate-500">Min ROAS</div>
+                  <div className="mt-0.5 font-mono font-semibold text-slate-900">{minRoas !== null ? `${minRoas.toFixed(2)}x` : "N/A"}</div>
+                  <div className="text-[9px] text-slate-400">To stay CM3 ≥ 0</div>
+                </div>
+              </div>
+            );
+          })()}
+
           <div className="rounded-xl border border-brand-100 bg-brand-50 p-3.5 text-xs text-brand-900">
             <div className="font-semibold">Recommended Owner Action</div>
             <p className="mt-1 leading-relaxed">{recommendation}</p>
