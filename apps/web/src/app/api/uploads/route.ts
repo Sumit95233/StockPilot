@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import type { TemplateType } from "@/types/stockpilot";
+import { getStore, processCsvUpload } from "@/lib/store";
+
+const VALID_TYPES = new Set<TemplateType>(["orders", "returns", "settlements", "ad_spend", "sku_costs"]);
+
+export async function GET() {
+  const s = getStore();
+  return NextResponse.json({ uploads: s.uploads, is_demo: s.config.is_demo });
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const contentType = req.headers.get("content-type") ?? "";
+    let templateType = "";
+    let filename = "upload.csv";
+    let csvText = "";
+
+    if (contentType.includes("multipart/form-data")) {
+      const form = await req.formData();
+      templateType = String(form.get("template_type") ?? "");
+      const file = form.get("file");
+      if (!(file instanceof File)) {
+        return NextResponse.json({ error: { code: "MISSING_FILE", message: "Attach a CSV file." } }, { status: 400 });
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        return NextResponse.json({ error: { code: "FILE_TOO_LARGE", message: "Max upload size is 25 MB." } }, { status: 413 });
+      }
+      filename = file.name;
+      csvText = await file.text();
+    } else {
+      const body = await req.json();
+      templateType = String(body.template_type ?? "");
+      filename = String(body.filename ?? "upload.csv");
+      csvText = String(body.csv_text ?? "");
+    }
+
+    if (!VALID_TYPES.has(templateType as TemplateType)) {
+      return NextResponse.json(
+        { error: { code: "INVALID_TEMPLATE_TYPE", message: "Use orders, returns, settlements, ad_spend, or sku_costs." } },
+        { status: 400 },
+      );
+    }
+    if (!csvText.trim()) {
+      return NextResponse.json({ error: { code: "EMPTY_FILE", message: "Uploaded CSV file is empty." } }, { status: 400 });
+    }
+
+    const result = processCsvUpload({
+      templateType: templateType as TemplateType,
+      filename,
+      csvText,
+    });
+    return NextResponse.json({
+      batch: result.batch,
+      duplicate_file: result.duplicateFile,
+      summary: result.snapshot.summary,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: { code: "UPLOAD_ERROR", message: err instanceof Error ? err.message : "Failed to process upload." } },
+      { status: 500 },
+    );
+  }
+}
