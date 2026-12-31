@@ -157,6 +157,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         {notice && <div className="mx-4 mt-3 rounded-lg border border-profit-200 bg-profit-50 px-4 py-2 text-xs font-medium text-profit-800 print:hidden sm:mx-6">{notice}</div>}
         <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 print:max-w-none print:p-0 sm:px-6 lg:pb-8">{children}</main>
+        <Link
+          href="/help"
+          aria-label="Open Help & Glossary"
+          title={t("Need help? Open Easy Guide & Glossary", "Samajh nahi aaya? Guide & Glossary kholo")}
+          className="fixed bottom-5 right-5 z-30 hidden items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-brand-600 print:hidden lg:inline-flex"
+        >
+          <HelpCircle className="h-4 w-4" />
+          <span>{t("Help", "Madad")}</span>
+        </Link>
         <nav aria-label="Mobile quick navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur print:hidden lg:hidden">
           {MOBILE_TABS.map((tab) => {
             const active = pathname === tab.href || (pathname === "/" && tab.href === "/overview");
