@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/workspace.schema.json",
+  "title": "Workspace",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "name",
+    "currency",
+    "tax_basis",
+    "is_demo"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": "string",
+      "const": "INR"
+    },
+    "tax_basis": {
+      "type": "string",
+      "enum": [
+        "gst_inclusive",
+        "gst_exclusive"
+      ]
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Kolkata"
+    },
+    "is_demo": {
+      "type": "boolean",
+      "default": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

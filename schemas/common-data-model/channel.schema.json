@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/channel.schema.json",
+  "title": "SalesChannel",
+  "type": "object",
+  "required": [
+    "channel_id",
+    "workspace_id",
+    "platform",
+    "display_name",
+    "is_active"
+  ],
+  "properties": {
+    "channel_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "amazon",
+        "flipkart",
+        "myntra",
+        "shopify",
+        "excel_billing",
+        "other"
+      ]
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "settlement_sla_days": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 14
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

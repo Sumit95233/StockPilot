@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/cdm/sku.schema.json",
+  "title": "SkuCost",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "sku",
+    "unit_cogs",
+    "effective_from"
+  ],
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "unit_cogs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "packaging_cost": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "gst_rate_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "hsn_code": {
+      "type": "string"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    }
+  }
+}
