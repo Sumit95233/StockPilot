@@ -182,7 +182,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link key={tab.href} href={tab.href} className={`relative flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-medium ${active ? "text-brand-700" : "text-slate-500"}`}>
                 <Icon className="h-4 w-4" />
                 <span className="mt-0.5">{t(tab.labelEn, tab.labelHi)}</span>
-                {tab.href === "/leakage" && alertCount > 0 && <span className="absolute right-3 top-0.5 h-2 w-2 rounded-full bg-loss-600" />}
+                {tab.href === "/leakage" && alertCount > 0 && <span className="absolute right-3 top-0.5 h-2 w-2 rounded-full bg-red-700" />}
               </Link>
             );
           })}
