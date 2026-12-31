@@ -1,12 +1,41 @@
 {
-  "platform": "excel-billing",
-  "display_name": "Generic Retail Excel / Billing Software (Tally, Vyapar, Marg)",
-  "status": "placeholder_pending_phase_2_sample_verification",
+  "platform": "excel_billing",
+  "display_name": "Indian SME Excel / Billing (Tally, Vyapar, Marg)",
+  "status": "v1_draft_ready_for_pilot_verification",
   "templates": {
-    "orders": {},
-    "returns": {},
-    "settlements": {},
-    "ad_spend": {}
-  },
-  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+    "orders": {
+      "Invoice No": "order_id",
+      "Voucher No": "order_id",
+      "Bill Date": "order_date",
+      "Item Code": "sku",
+      "Item Name": "product_name",
+      "Qty": "quantity",
+      "Gross Amount": "gross_sales",
+      "Disc Amt": "seller_discount",
+      "GST": "tax_amount",
+      "Payment Mode": "payment_mode",
+      "Bill Status": "status"
+    },
+    "returns": {
+      "Credit Note No": "return_id",
+      "Original Invoice No": "order_id",
+      "Return Date": "return_date",
+      "Item Code": "sku",
+      "Qty Returned": "quantity",
+      "Credit Amount": "refund_amount",
+      "Remarks": "reason"
+    },
+    "settlements": {
+      "Receipt No": "settlement_id",
+      "Receipt Date": "settlement_date",
+      "Invoice No": "order_id",
+      "Received Amount": "net_payout",
+      "Bank Ref": "utr_reference"
+    },
+    "ad_spend": {
+      "Expense Date": "spend_date",
+      "Particulars": "campaign_name",
+      "Amount": "spend_amount"
+    }
+  }
 }
