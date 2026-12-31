@@ -16,12 +16,23 @@ const TEMPLATES: { type: TemplateType; label: string; desc: string }[] = [
 export default function UploadsPage() {
   const [uploads, setUploads] = useState<UploadBatch[] | null>(null);
   const [templateType, setTemplateType] = useState<TemplateType>("orders");
+  const [sourceFormat, setSourceFormat] = useState("auto");
   const [file, setFile] = useState<File | null>(null);
+  const [previewLines, setPreviewLines] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const load = () => fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads));
   useEffect(() => { load(); }, []);
+
+  async function selectFile(f: File | null) {
+    setFile(f);
+    if (!f) { setPreviewLines([]); return; }
+    const txt = await f.slice(0, 4096).text();
+    setPreviewLines(txt.split(/\r?\n/).filter(Boolean).slice(0, 4));
+  }
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
@@ -31,6 +42,7 @@ export default function UploadsPage() {
     try {
       const fd = new FormData();
       fd.append("template_type", templateType);
+      fd.append("source_format", sourceFormat);
       fd.append("file", file);
       const res = await fetch("/api/uploads", { method: "POST", body: fd });
       const d = await res.json();
@@ -39,9 +51,10 @@ export default function UploadsPage() {
       } else if (d.duplicate_file) {
         setFeedback(`Duplicate file checksum detected (${d.batch.filename}) — skipped safely to prevent double-counting.`);
       } else {
-        setFeedback(`Processed ${d.batch.filename}: ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
+        setFeedback(`Processed ${d.batch.filename} (format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
       }
       setFile(null);
+      setPreviewLines([]);
       await load();
     } finally {
       setBusy(false);
@@ -51,11 +64,7 @@ export default function UploadsPage() {
   async function triggerWorkspace(action: "load_demo" | "reset_empty") {
     setBusy(true);
     try {
-      await fetch("/api/workspaces", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
-      });
+      await fetch("/api/workspaces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       setFeedback(action === "load_demo" ? "Synthetic Indian D2C demo dataset reloaded." : "Workspace cleared. Ready for fresh CSV uploads.");
       await load();
     } finally {
@@ -70,7 +79,7 @@ export default function UploadsPage() {
       <PageHeader
         eyebrow="Step 2 & 3 • Data Collection & Cleaning"
         title="Upload Center & Error Reports"
-        description="Upload any of the 5 standard CSV templates. Invalid rows are explained and downloadable — repeated uploads never double-count."
+        description="Auto-detects Amazon, Flipkart, Myntra, Shopify, Excel/Billing or canonical StockPilot templates. Zero silent data loss."
         actions={
           <>
             <button onClick={() => triggerWorkspace("load_demo")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
@@ -84,37 +93,54 @@ export default function UploadsPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <SectionCard className="lg:col-span-3" title="Upload Standard CSV File" subtitle="Max 25 MB • UTF-8 / BOM safe • SHA-256 checksum dedupe">
+        <SectionCard className="lg:col-span-3" title="Upload Standard or Marketplace CSV" subtitle="Drag & drop • Max 25 MB • UTF-8 / BOM safe • SHA-256 dedupe">
           <form onSubmit={handleUpload} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">Template Type</label>
-              <select
-                value={templateType}
-                onChange={(e) => setTemplateType(e.target.value as TemplateType)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600"
-              >
-                {TEMPLATES.map((t) => (
-                  <option key={t.type} value={t.type}>{t.label} ({t.type}_template.csv)</option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Template Type</label>
+                <select value={templateType} onChange={(e) => setTemplateType(e.target.value as TemplateType)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                  {TEMPLATES.map((t) => <option key={t.type} value={t.type}>{t.label} ({t.type}_template.csv)</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Source Format Mapping</label>
+                <select value={sourceFormat} onChange={(e) => setSourceFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                  <option value="auto">Auto-detect headers (Recommended)</option>
+                  <option value="canonical">StockPilot Canonical Template</option>
+                  <option value="amazon">Amazon India Seller Central</option>
+                  <option value="flipkart">Flipkart Seller Hub</option>
+                  <option value="myntra">Myntra Partner Portal</option>
+                  <option value="shopify">Shopify Admin Export</option>
+                  <option value="excel_billing">SME Excel / Tally / Vyapar</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">CSV File</label>
+
+            <div
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); void selectFile(e.dataTransfer.files?.[0] ?? null); }}
+              className={`rounded-xl border-2 border-dashed p-5 text-center transition ${dragging ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-slate-50"}`}
+            >
+              <UploadCloud className="mx-auto h-6 w-6 text-slate-400" />
+              <p className="mt-2 text-xs text-slate-600">{file ? <strong>{file.name}</strong> : "Drag & drop your CSV file here, or browse below"}</p>
               <input
                 type="file"
                 accept=".csv,text/csv"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
+                onChange={(e) => { void selectFile(e.target.files?.[0] ?? null); }}
+                className="mx-auto mt-3 block max-w-xs text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
               />
             </div>
-            {feedback && (
-              <div className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-900">{feedback}</div>
+
+            {previewLines.length > 0 && (
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-3 font-mono text-[10px] leading-relaxed text-slate-300">
+                <div className="mb-1 text-slate-500">Preview (first {previewLines.length} lines):</div>
+                {previewLines.map((line, i) => <div key={i} className="whitespace-nowrap">{line}</div>)}
+              </div>
             )}
-            <button
-              type="submit"
-              disabled={!file || busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-            >
+
+            {feedback && <div className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-900">{feedback}</div>}
+            <button type="submit" disabled={!file || busy} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
               <UploadCloud className="h-4 w-4" />
               {busy ? "Validating & Processing..." : "Validate & Import CSV"}
             </button>
@@ -139,7 +165,7 @@ export default function UploadsPage() {
         </SectionCard>
       </div>
 
-      <SectionCard title="Upload Batch History" subtitle="Full audit log of ingested files, dedupe skips, warnings, and rejected rows">
+      <SectionCard title="Upload Batch History" subtitle="Click any batch with issues to inspect rows inline or download Error Report CSV">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
@@ -156,32 +182,56 @@ export default function UploadsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {uploads.map((u) => (
-                <tr key={u.upload_id} className="hover:bg-slate-50">
-                  <td className="py-2.5 pr-3">
-                    <div className="font-mono text-[11px] font-semibold text-slate-900">{u.filename}</div>
-                    <div className="text-[10px] text-slate-500">{u.template_type} • sha256:{u.sha256_checksum.slice(0, 10)}</div>
-                  </td>
-                  <td className="px-2 py-2.5">
-                    <span className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                      u.status === "completed" ? "bg-profit-50 text-profit-700"
-                        : u.status === "duplicate_file" ? "bg-slate-100 text-slate-600"
-                        : u.status === "failed" ? "bg-loss-50 text-loss-700"
-                        : "bg-warn-50 text-warn-700"
-                    }`}>{u.status.replace(/_/g, " ")}</span>
-                  </td>
-                  <td className="px-2 py-2.5 text-right">{u.total_rows}</td>
-                  <td className="px-2 py-2.5 text-right font-semibold text-profit-700">{u.valid_rows}</td>
-                  <td className="px-2 py-2.5 text-right text-slate-500">{u.duplicate_rows}</td>
-                  <td className="px-2 py-2.5 text-right text-warn-700">{u.warning_rows}</td>
-                  <td className="px-2 py-2.5 text-right font-semibold text-loss-700">{u.rejected_rows}</td>
-                  <td className="py-2.5 pl-2 text-right">
-                    {u.issues.length > 0 ? (
-                      <a href={`/api/uploads/${u.upload_id}/error-report`} className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-slate-100">
-                        <Download className="h-3 w-3" /> CSV ({u.issues.length})
-                      </a>
-                    ) : <span className="text-[10px] text-slate-400">Clean</span>}
-                  </td>
-                </tr>
+                <React.Fragment key={u.upload_id}>
+                  <tr className="hover:bg-slate-50">
+                    <td className="py-2.5 pr-3">
+                      <div className="font-mono text-[11px] font-semibold text-slate-900">{u.filename}</div>
+                      <div className="text-[10px] text-slate-500">{u.template_type} • sha256:{u.sha256_checksum.slice(0, 10)}</div>
+                    </td>
+                    <td className="px-2 py-2.5">
+                      <span className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                        u.status === "completed" ? "bg-profit-50 text-profit-700"
+                          : u.status === "duplicate_file" ? "bg-slate-100 text-slate-600"
+                          : u.status === "failed" ? "bg-loss-50 text-loss-700"
+                          : "bg-warn-50 text-warn-700"
+                      }`}>{u.status.replace(/_/g, " ")}</span>
+                    </td>
+                    <td className="px-2 py-2.5 text-right">{u.total_rows}</td>
+                    <td className="px-2 py-2.5 text-right font-semibold text-profit-700">{u.valid_rows}</td>
+                    <td className="px-2 py-2.5 text-right text-slate-500">{u.duplicate_rows}</td>
+                    <td className="px-2 py-2.5 text-right text-warn-700">{u.warning_rows}</td>
+                    <td className="px-2 py-2.5 text-right font-semibold text-loss-700">{u.rejected_rows}</td>
+                    <td className="py-2.5 pl-2 text-right">
+                      {u.issues.length > 0 ? (
+                        <div className="flex justify-end gap-1">
+                          <button onClick={() => setExpandedId(expandedId === u.upload_id ? null : u.upload_id)} className="rounded border border-slate-200 px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-slate-100">
+                            {expandedId === u.upload_id ? "Hide" : `View (${u.issues.length})`}
+                          </button>
+                          <a href={`/api/uploads/${u.upload_id}/error-report`} className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-1 text-[10px] font-medium text-white hover:bg-slate-800">
+                            <Download className="h-3 w-3" /> CSV
+                          </a>
+                        </div>
+                      ) : <span className="text-[10px] text-slate-400">Clean</span>}
+                    </td>
+                  </tr>
+                  {expandedId === u.upload_id && (
+                    <tr className="bg-slate-50">
+                      <td colSpan={8} className="p-3">
+                        <div className="max-h-56 space-y-1.5 overflow-y-auto text-[11px]">
+                          {u.issues.map((it, idx) => (
+                            <div key={idx} className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-2.5 py-1.5">
+                              <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${it.severity === "ERROR" ? "bg-loss-50 text-loss-700" : it.severity === "WARNING" ? "bg-warn-50 text-warn-700" : "bg-slate-100 text-slate-600"}`}>{it.severity}</span>
+                              <span className="font-mono text-slate-500">Row {it.row_number}</span>
+                              <span className="font-mono font-semibold text-slate-800">{it.error_code}</span>
+                              <span className="text-slate-700">{it.message}</span>
+                              <span className="text-brand-700">{it.suggested_fix}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
