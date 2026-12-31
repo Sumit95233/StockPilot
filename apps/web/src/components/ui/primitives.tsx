@@ -63,6 +63,7 @@ export function KpiCard({
   tone = "default",
   badge,
   helpKey,
+  helpTop,
 }: {
   label: string;
   value: string;
@@ -70,6 +71,7 @@ export function KpiCard({
   tone?: "default" | "profit" | "loss" | "warn" | "brand";
   badge?: string;
   helpKey?: string;
+  helpTop?: boolean;
 }) {
   const toneText = {
     default: "text-slate-900",
@@ -90,7 +92,7 @@ export function KpiCard({
   return (
     <div className={`relative rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500"><span className="truncate">{label}</span>{helpKey && <HelpTip termKey={helpKey} />}</span>
+        <span className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500"><span className="truncate">{label}</span>{helpKey && <HelpTip termKey={helpKey} preferTop={helpTop} />}</span>
         {badge && (
           <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 xl:inline-flex">
             {badge}

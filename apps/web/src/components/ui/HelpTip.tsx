@@ -9,10 +9,12 @@ export function HelpTip({
   termKey,
   customEn,
   customHi,
+  preferTop = false,
 }: {
   termKey?: string;
   customEn?: string;
   customHi?: string;
+  preferTop?: boolean;
 }) {
   const { isHinglish } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export function HelpTip({
           role="dialog"
           aria-label={title}
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-x-4 bottom-20 z-50 rounded-xl border border-slate-200 bg-white p-3.5 text-left text-xs shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-6 sm:w-64"
+          className={`fixed inset-x-4 bottom-20 z-50 rounded-xl border border-slate-200 bg-white p-3.5 text-left text-xs shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:w-64 ${preferTop ? "sm:bottom-6 sm:top-auto" : "sm:bottom-auto sm:top-6"}`}
         >
           <div className="flex items-start justify-between gap-2">
             <span className="font-semibold text-slate-900">{title}</span>
