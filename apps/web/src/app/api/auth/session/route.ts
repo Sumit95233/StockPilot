@@ -1,22 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
 import { listPermissions, type WorkspaceRole } from "@/lib/auth/rbac";
-import { signSessionToken, verifySessionToken } from "@/lib/auth/session";
+import { getSessionSecret, resolveRequestRole, SESSION_SESSION_COOKIE_NAME } from "@/lib/auth/guard";
+import { signSessionToken } from "@/lib/auth/session";
 import { getStore } from "@/lib/store";
 
-const COOKIE_NAME = "sp_session";
-const DEMO_SECRET = process.env.AUTH_SECRET || "stockpilot-local-demo-secret-change-in-prod";
 const VALID_ROLES = new Set<WorkspaceRole>(["owner", "analyst", "viewer"]);
 
 export async function GET(req: NextRequest) {
-  const token = req.cookies.get(COOKIE_NAME)?.value ?? "";
-  const verified = token ? verifySessionToken(token, DEMO_SECRET) : null;
-  const role: WorkspaceRole = verified?.role ?? "owner";
+  const ctx = resolveRequestRole(req);
   return NextResponse.json({
-    authenticated: Boolean(verified),
-    role,
-    workspace_id: verified?.workspace_id ?? getStore().config.workspace_id,
-    permissions: listPermissions(role),
+    authenticated: ctx.authenticated,
+    role: ctx.role,
+    user_id: ctx.userId,
+    workspace_id: getStore().config.workspace_id,
+    permissions: listPermissions(ctx.role),
     is_demo_cookie_mode: !process.env.AUTH_SECRET,
   });
 }
@@ -36,7 +34,7 @@ export async function POST(req: NextRequest) {
       role,
       exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
     },
-    DEMO_SECRET,
+    getSessionSecret(),
   );
   const res = NextResponse.json({
     authenticated: true,
@@ -44,7 +42,7 @@ export async function POST(req: NextRequest) {
     role,
     permissions: listPermissions(role),
   });
-  res.cookies.set(COOKIE_NAME, token, {
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production" && process.env.APP_ENV === "production",
@@ -56,6 +54,6 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   const res = NextResponse.json({ authenticated: false });
-  res.cookies.set(COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
   return res;
 }
