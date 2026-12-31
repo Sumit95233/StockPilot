@@ -3,8 +3,10 @@ import type { WorkspaceRole } from "./rbac";
 
 export interface SessionPayload {
   user_id: string;
+  email?: string;
   workspace_id: string;
   role: WorkspaceRole;
+  is_demo?: boolean;
   exp: number;
 }
 

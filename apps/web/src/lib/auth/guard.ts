@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { apiError } from "@/lib/api-error";
+import { DEMO_WORKSPACE_ID } from "@/lib/db/neon";
 import { hasPermission, type WorkspaceAction, type WorkspaceRole } from "./rbac";
 import { verifySessionToken } from "./session";
 
@@ -9,15 +10,38 @@ export function getSessionSecret(): string {
   return process.env.AUTH_SECRET || "stockpilot-local-demo-secret-change-in-prod";
 }
 
-export function resolveRequestRole(req: NextRequest): { role: WorkspaceRole; authenticated: boolean; userId: string } {
+export interface RequestContext {
+  workspaceId: string;
+  userId: string;
+  email: string;
+  role: WorkspaceRole;
+  authenticated: boolean;
+  isDemo: boolean;
+}
+
+export function resolveRequestRole(req: NextRequest): RequestContext {
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value ?? "";
   if (token) {
     const verified = verifySessionToken(token, getSessionSecret());
     if (verified) {
-      return { role: verified.role, authenticated: true, userId: verified.user_id };
+      return {
+        workspaceId: verified.workspace_id,
+        userId: verified.user_id,
+        email: verified.email ?? verified.user_id,
+        role: verified.role,
+        authenticated: true,
+        isDemo: verified.is_demo ?? verified.workspace_id === DEMO_WORKSPACE_ID,
+      };
     }
   }
-  return { role: "owner", authenticated: false, userId: "demo-owner" };
+  return {
+    workspaceId: DEMO_WORKSPACE_ID,
+    userId: "demo-owner",
+    email: "demo@kavericraft.example",
+    role: "owner",
+    authenticated: false,
+    isDemo: true,
+  };
 }
 
 export function requireWorkspaceAction(req: NextRequest, action: WorkspaceAction) {
@@ -27,7 +51,7 @@ export function requireWorkspaceAction(req: NextRequest, action: WorkspaceAction
       ok: false as const,
       response: apiError(
         "FORBIDDEN",
-        `Role '${ctx.role}' is not permitted to perform '${action}'. Switch role on /login.`,
+        `Role '${ctx.role}' is not permitted to perform '${action}'. Switch role or sign in on /login.`,
         403,
       ),
     };
