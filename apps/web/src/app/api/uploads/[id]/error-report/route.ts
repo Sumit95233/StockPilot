@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveRequestRole } from "@/lib/auth/guard";
 import { exportErrorReportCsv } from "@/lib/exports";
-import { getStore } from "@/lib/store";
+import { getWorkspaceStoreAsync } from "@/lib/store";
 
-export async function GET(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const batch = getStore().uploads.find((u) => u.upload_id === id);
+  const ctx = resolveRequestRole(req);
+  const store = await getWorkspaceStoreAsync(ctx.workspaceId);
+  const batch = store.uploads.find((u) => u.upload_id === id);
   if (!batch) {
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "Upload batch not found." } }, { status: 404 });
   }

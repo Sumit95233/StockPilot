@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireWorkspaceAction } from "@/lib/auth/guard";
-import { getStore, toggleExceptionAck } from "@/lib/store";
+import { requireWorkspaceAction, resolveRequestRole } from "@/lib/auth/guard";
+import { getWorkspaceStoreAsync, toggleExceptionAckAsync } from "@/lib/store";
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const ctx = resolveRequestRole(req);
+  const s = await getWorkspaceStoreAsync(ctx.workspaceId);
   return NextResponse.json({
     config: s.config,
     alerts: s.snapshot.leakage_exceptions,
@@ -18,7 +19,7 @@ export async function PATCH(req: NextRequest) {
   if (!body?.id) {
     return NextResponse.json({ error: { code: "MISSING_ID", message: "Alert id is required." } }, { status: 400 });
   }
-  const s = toggleExceptionAck(String(body.id), Boolean(body.acknowledged));
+  const s = await toggleExceptionAckAsync(guard.workspaceId, String(body.id), Boolean(body.acknowledged));
   return NextResponse.json({
     alerts: s.snapshot.leakage_exceptions,
     unacknowledged_count: s.snapshot.leakage_exceptions.filter((e) => !e.acknowledged).length,

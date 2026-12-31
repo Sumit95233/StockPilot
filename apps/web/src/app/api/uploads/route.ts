@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { TemplateType } from "@/types/stockpilot";
+import { requireWorkspaceAction, resolveRequestRole } from "@/lib/auth/guard";
 import type { UploadSourceFormat } from "@/lib/engine/mapping";
-import { requireWorkspaceAction } from "@/lib/auth/guard";
-import { getStore, processCsvUpload } from "@/lib/store";
+import { getWorkspaceStoreAsync, processCsvUploadAsync } from "@/lib/store";
 
 const VALID_TYPES = new Set<TemplateType>(["orders", "returns", "settlements", "ad_spend", "sku_costs"]);
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const ctx = resolveRequestRole(req);
+  const s = await getWorkspaceStoreAsync(ctx.workspaceId);
   return NextResponse.json({ uploads: s.uploads, is_demo: s.config.is_demo });
 }
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
     if (contentType.includes("multipart/form-data")) {
       const form = await req.formData();
       templateType = String(form.get("template_type") ?? "");
-      sourceFormat = (String(form.get("source_format") ?? "auto") as UploadSourceFormat | "auto");
+      sourceFormat = String(form.get("source_format") ?? "auto") as UploadSourceFormat | "auto";
       const file = form.get("file");
       if (!(file instanceof File)) {
         return NextResponse.json({ error: { code: "MISSING_FILE", message: "Attach a CSV file." } }, { status: 400 });
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       templateType = String(body.template_type ?? "");
-      sourceFormat = (String(body.source_format ?? "auto") as UploadSourceFormat | "auto");
+      sourceFormat = String(body.source_format ?? "auto") as UploadSourceFormat | "auto";
       filename = String(body.filename ?? "upload.csv");
       csvText = String(body.csv_text ?? "");
     }
@@ -58,7 +59,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: { code: "EMPTY_FILE", message: "Uploaded CSV file is empty." } }, { status: 400 });
     }
 
-    const result = processCsvUpload({
+    const result = await processCsvUploadAsync({
+      workspaceId: guard.workspaceId,
       templateType: templateType as TemplateType,
       filename,
       csvText,

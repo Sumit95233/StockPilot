@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireWorkspaceAction } from "@/lib/auth/guard";
-import { getStore, resetStore, updateConfig } from "@/lib/store";
+import { requireWorkspaceAction, resolveRequestRole } from "@/lib/auth/guard";
+import { getWorkspaceStoreAsync, resetStoreAsync, updateConfigAsync } from "@/lib/store";
 
-export async function GET() {
-  const s = getStore();
+export async function GET(req: NextRequest) {
+  const ctx = resolveRequestRole(req);
+  const s = await getWorkspaceStoreAsync(ctx.workspaceId);
   return NextResponse.json({
     config: s.config,
     counts: {
@@ -21,7 +22,7 @@ export async function PATCH(req: NextRequest) {
   const guard = requireWorkspaceAction(req, "edit_settings");
   if (!guard.ok) return guard.response;
   const body = await req.json();
-  const s = updateConfig({
+  const s = await updateConfigAsync(guard.workspaceId, {
     ...(body.name !== undefined ? { name: String(body.name).trim() || "StockPilot Workspace" } : {}),
     ...(body.tax_basis === "gst_inclusive" || body.tax_basis === "gst_exclusive" ? { tax_basis: body.tax_basis } : {}),
     ...(typeof body.fee_tolerance_inr === "number" && body.fee_tolerance_inr >= 0 ? { fee_tolerance_inr: body.fee_tolerance_inr } : {}),
@@ -39,11 +40,11 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const action = body?.action;
   if (action === "load_demo") {
-    const s = resetStore(true);
+    const s = await resetStoreAsync(guard.workspaceId, true);
     return NextResponse.json({ status: "demo_loaded", config: s.config, summary: s.snapshot.summary });
   }
   if (action === "reset_empty") {
-    const s = resetStore(false);
+    const s = await resetStoreAsync(guard.workspaceId, false);
     return NextResponse.json({ status: "workspace_cleared", config: s.config, summary: s.snapshot.summary });
   }
   return NextResponse.json({ error: { code: "INVALID_ACTION", message: "Expected action: load_demo | reset_empty" } }, { status: 400 });

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveRequestRole } from "@/lib/auth/guard";
 import { parseSliceQuery } from "@/lib/engine/filter";
 import { computeRtoRiskMatrix } from "@/lib/engine/rto-risk";
-import { getStore } from "@/lib/store";
+import { getWorkspaceStoreAsync } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
-  const s = getStore();
+  const ctx = resolveRequestRole(req);
+  const s = await getWorkspaceStoreAsync(ctx.workspaceId);
   const q = parseSliceQuery(req.nextUrl.searchParams);
   const filteredOrders = s.orders.filter((o) => {
     if (q.channel && o.channel !== q.channel) return false;

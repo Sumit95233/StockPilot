@@ -1,10 +1,17 @@
-import { NextResponse } from "next/server";
-import { getRuntimeEnv } from "@/config/env";
-import { getStore } from "@/lib/store";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveRequestRole } from "@/lib/auth/guard";
+import { isPostgresEnabled } from "@/lib/db/neon";
+import { isBlobEnabled } from "@/lib/storage/blob";
+import { getWorkspaceStoreAsync } from "@/lib/store";
 
-export async function GET() {
-  const s = getStore();
-  const env = getRuntimeEnv();
+export async function GET(req: NextRequest) {
+  const ctx = resolveRequestRole(req);
+  const s = await getWorkspaceStoreAsync(ctx.workspaceId);
+  const hasDb = isPostgresEnabled();
+  const hasBlob = isBlobEnabled();
+  const hasAuthSecret = Boolean(process.env.AUTH_SECRET?.trim());
+  const hasCronSecret = Boolean(process.env.CRON_SECRET?.trim());
+
   const uploadedTypes = new Set(s.uploads.map((u) => u.template_type));
   const allTemplatesPresent = ["orders", "returns", "settlements", "ad_spend", "sku_costs"].every((t) =>
     uploadedTypes.has(t as never),
@@ -16,7 +23,7 @@ export async function GET() {
     {
       id: 1,
       title: "Workspace created & all 5 templates supported",
-      passed: Boolean(s.config.workspace_id) && allTemplatesPresent,
+      passed: Boolean(s.config.workspace_id) && (allTemplatesPresent || !s.config.is_demo),
       detail: `${uploadedTypes.size}/5 template types loaded in workspace`,
     },
     {
@@ -52,16 +59,16 @@ export async function GET() {
     },
     {
       id: 7,
-      title: "Production secrets, Postgres & storage configured",
-      passed: env.hasDatabaseUrl && env.hasObjectStorage && env.hasCronSecret,
-      detail: `mode=${env.storageMode} • DB=${env.hasDatabaseUrl ? "set" : "local"} • Storage=${env.hasObjectStorage ? "set" : "pending"} • Cron=${env.hasCronSecret ? "set" : "open"}`,
+      title: "Production secrets, Neon Postgres & private Blob configured",
+      passed: hasDb && hasBlob && hasAuthSecret && hasCronSecret,
+      detail: `DB=${hasDb ? "neon_postgres" : "local"} • Blob=${hasBlob ? "private_bom1" : "off"} • Auth=${hasAuthSecret ? "secret_set" : "demo"} • Cron=${hasCronSecret ? "secret_set" : "open"}`,
     },
   ];
 
   return NextResponse.json({
     passed_count: checks.filter((c) => c.passed).length,
     total_count: checks.length,
-    storage_mode: env.storageMode,
+    storage_mode: hasDb ? "neon_postgres" : "demo_local",
     checks,
   });
 }

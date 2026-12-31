@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveRequestRole } from "@/lib/auth/guard";
+import { getFilteredSnapshotAsync, parseSliceQuery } from "@/lib/engine/filter";
 import {
   exportChannelProfitabilityCsv,
   exportExecutiveSummaryCsv,
@@ -6,14 +8,14 @@ import {
   exportSkuProfitabilityCsv,
 } from "@/lib/exports";
 import { formatINR, formatPct } from "@/lib/format";
-import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
-import { getStore } from "@/lib/store";
+import { getWorkspaceStoreAsync } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get("type") ?? "executive";
-  const store = getStore();
+  const ctx = resolveRequestRole(req);
+  const store = await getWorkspaceStoreAsync(ctx.workspaceId);
   const query = parseSliceQuery(req.nextUrl.searchParams);
-  const { snapshot: snap } = getFilteredSnapshot(query);
+  const { snapshot: snap } = await getFilteredSnapshotAsync(ctx.workspaceId, query);
   const suffix = query.channel ? `_${query.channel}` : "";
 
   if (type === "backup") {

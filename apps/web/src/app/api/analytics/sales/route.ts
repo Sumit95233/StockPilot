@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
+import { resolveRequestRole } from "@/lib/auth/guard";
+import { getFilteredSnapshotAsync, parseSliceQuery } from "@/lib/engine/filter";
 
 export async function GET(req: NextRequest) {
-  const { config, snapshot, available_channels } = getFilteredSnapshot(parseSliceQuery(req.nextUrl.searchParams));
+  const ctx = resolveRequestRole(req);
+  const { config, snapshot, available_channels } = await getFilteredSnapshotAsync(ctx.workspaceId, parseSliceQuery(req.nextUrl.searchParams));
   const topSkus = [...snapshot.sku_profitability].sort((a, b) => b.gross_sales - a.gross_sales);
   return NextResponse.json({
     config,
