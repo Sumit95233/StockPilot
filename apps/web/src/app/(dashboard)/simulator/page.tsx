@@ -170,6 +170,8 @@ export default function SimulatorPage() {
                 <div className="text-[10px] text-slate-600">Zero ad spend on SKUs losing money at CM3</div>
               </div>
               <input
+                id="sim-pause-negative"
+                name="pause_negative_cm3_skus"
                 type="checkbox"
                 checked={input.pauseNegativeCm3Skus}
                 onChange={(e) => setInput({ ...input, pauseNegativeCm3Skus: e.target.checked })}
@@ -179,27 +181,27 @@ export default function SimulatorPage() {
 
             <div>
               <div className="mb-1 flex justify-between font-medium"><span>Remaining Ad Spend Change</span><span className="font-mono">{input.adSpendDeltaPct > 0 ? "+" : ""}{input.adSpendDeltaPct}%</span></div>
-              <input type="range" aria-label="Remaining ad spend change percent" min={-50} max={50} step={5} value={input.adSpendDeltaPct} onChange={(e) => setInput({ ...input, adSpendDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+              <input id="sim-ad-spend-delta" name="ad_spend_delta_pct" type="range" aria-label="Remaining ad spend change percent" min={-50} max={50} step={5} value={input.adSpendDeltaPct} onChange={(e) => setInput({ ...input, adSpendDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
             </div>
 
             <div>
               <div className="mb-1 flex justify-between font-medium"><span>RTO Rate Reduction</span><span className="font-mono">−{input.rtoReductionPts} pts</span></div>
-              <input type="range" aria-label="RTO rate reduction points" min={0} max={15} step={1} value={input.rtoReductionPts} onChange={(e) => setInput({ ...input, rtoReductionPts: Number(e.target.value) })} className="w-full accent-brand-600" />
+              <input id="sim-rto-reduction" name="rto_reduction_pts" type="range" aria-label="RTO rate reduction points" min={0} max={15} step={1} value={input.rtoReductionPts} onChange={(e) => setInput({ ...input, rtoReductionPts: Number(e.target.value) })} className="w-full accent-brand-600" />
             </div>
 
             <div>
               <div className="mb-1 flex justify-between font-medium"><span>Selling Price Adjustment</span><span className="font-mono">{input.priceDeltaPct > 0 ? "+" : ""}{input.priceDeltaPct}%</span></div>
-              <input type="range" aria-label="Selling price adjustment percent" min={-10} max={20} step={1} value={input.priceDeltaPct} onChange={(e) => setInput({ ...input, priceDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+              <input id="sim-price-delta" name="price_delta_pct" type="range" aria-label="Selling price adjustment percent" min={-10} max={20} step={1} value={input.priceDeltaPct} onChange={(e) => setInput({ ...input, priceDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
             </div>
 
             <div>
               <div className="mb-1 flex justify-between font-medium"><span>COGS Negotiation</span><span className="font-mono">{input.cogsDeltaPct > 0 ? "+" : ""}{input.cogsDeltaPct}%</span></div>
-              <input type="range" aria-label="COGS negotiation percent" min={-20} max={10} step={1} value={input.cogsDeltaPct} onChange={(e) => setInput({ ...input, cogsDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+              <input id="sim-cogs-delta" name="cogs_delta_pct" type="range" aria-label="COGS negotiation percent" min={-20} max={10} step={1} value={input.cogsDeltaPct} onChange={(e) => setInput({ ...input, cogsDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
             </div>
 
             <div>
               <div className="mb-1 flex justify-between font-medium"><span>Recover Fee Overcharges</span><span className="font-mono">{input.recoverFeeOverchargesPct}%</span></div>
-              <input type="range" aria-label="Recover fee overcharges percent" min={0} max={100} step={10} value={input.recoverFeeOverchargesPct} onChange={(e) => setInput({ ...input, recoverFeeOverchargesPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+              <input id="sim-fee-recovery" name="recover_fee_overcharges_pct" type="range" aria-label="Recover fee overcharges percent" min={0} max={100} step={10} value={input.recoverFeeOverchargesPct} onChange={(e) => setInput({ ...input, recoverFeeOverchargesPct: Number(e.target.value) })} className="w-full accent-brand-600" />
             </div>
           </div>
         </SectionCard>

@@ -120,7 +120,7 @@ export default function ReconciliationPage() {
         subtitle={`${s.matched_count} matched • ${s.refund_mismatch_count} refund mismatch • ${s.orphan_settlement_count} orphan payout`}
         action={
           <div className="flex flex-wrap items-center gap-1.5">
-            <label className="relative"><Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search Order ID, Settlement ID, or UTR"
+            <label className="relative"><Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" /><input id="recon-search" name="recon_search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search Order ID, Settlement ID, or UTR"
               placeholder="Order / UTR..." className="w-36 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" /></label>
             {TABS.map((t) => (
               <button

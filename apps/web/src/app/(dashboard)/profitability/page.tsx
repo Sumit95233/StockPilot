@@ -124,6 +124,8 @@ export default function ProfitabilityPage() {
             <label className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
               <input
+                id="profitability-sku-search"
+                name="sku_search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search SKU or product name"

@@ -79,7 +79,7 @@ export default function HelpPage() {
         action={
           <label className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search CM3, RTO, ROAS...", "Search: CM3, RTO, fee...")} className="w-48 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-600 focus:bg-white" />
+            <input id="help-glossary-search" name="glossary_search" aria-label="Search business dictionary terms" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search CM3, RTO, ROAS...", "Search: CM3, RTO, fee...")} className="w-48 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-600 focus:bg-white" />
           </label>
         }
       >
