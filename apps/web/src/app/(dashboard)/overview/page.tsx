@@ -6,9 +6,11 @@ import { ArrowRight, Download } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart, TrendAreaChart, WaterfallChart } from "@/components/charts/AnalyticsCharts";
+import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { EmptyState, KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface OverviewData {
+  available_channels: string[];
   period_start: string;
   period_end: string;
   metric_version: string;
@@ -22,10 +24,11 @@ interface OverviewData {
 
 export default function OverviewPage() {
   const [data, setData] = useState<OverviewData | null>(null);
+  const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
 
   useEffect(() => {
-    fetch("/api/analytics/overview").then((r) => r.json()).then(setData);
-  }, []);
+    fetch(`/api/analytics/overview${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData);
+  }, [filter]);
 
   if (!data) return <LoadingState />;
   const s = data.summary;
@@ -60,6 +63,8 @@ export default function OverviewPage() {
           </>
         }
       />
+
+      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`AOV ${formatINR(s.aov)} • ${s.shipped_orders} shipped`} tone="brand" badge="Area 1" />
