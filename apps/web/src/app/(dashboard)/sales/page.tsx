@@ -9,6 +9,7 @@ import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filt
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface SalesData {
+  config?: { rto_alert_pct: number };
   available_channels: string[];
   period_start: string;
   period_end: string;
@@ -47,8 +48,8 @@ export default function SalesPage() {
         <SectionCard className="xl:col-span-2" title="Sales & Margin Trend" subtitle={`${data.period_start} to ${data.period_end}`}>
           <TrendAreaChart rows={data.daily_trend} />
         </SectionCard>
-        <SectionCard title="RTO Rate vs Alert Threshold" subtitle="Channels above 20% highlighted in red">
-          <ChannelRtoChart rows={data.channel_profitability} thresholdPct={20} />
+        <SectionCard title="RTO Rate vs Alert Threshold" subtitle={`Channels above ${data.config?.rto_alert_pct ?? 20}% highlighted in red`}>
+          <ChannelRtoChart rows={data.channel_profitability} thresholdPct={data.config?.rto_alert_pct ?? 20} />
         </SectionCard>
       </div>
 

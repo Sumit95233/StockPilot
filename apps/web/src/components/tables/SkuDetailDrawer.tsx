@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { X } from "lucide-react";
 import type { SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatINR, formatPct } from "@/lib/format";
@@ -12,6 +12,13 @@ export function SkuDetailDrawer({
   sku: SkuProfitabilityRow | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!sku) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sku, onClose]);
+
   if (!sku) return null;
 
   const lines = [
