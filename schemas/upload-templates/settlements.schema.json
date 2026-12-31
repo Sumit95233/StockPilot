@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/uploads/settlements.schema.json",
+  "title": "UploadTemplate_settlements",
+  "type": "object",
+  "required": [
+    "settlement_id",
+    "settlement_date",
+    "channel",
+    "order_id",
+    "order_item_id",
+    "gross_payment",
+    "marketplace_commission",
+    "fixed_closing_fee",
+    "collection_payment_fee",
+    "fulfilment_fee",
+    "shipping_fee",
+    "refund_deduction",
+    "tcs_tds_withholding",
+    "net_payout"
+  ],
+  "properties": {
+    "settlement_id": {},
+    "settlement_date": {},
+    "channel": {},
+    "order_id": {},
+    "order_item_id": {},
+    "gross_payment": {},
+    "marketplace_commission": {},
+    "fixed_closing_fee": {},
+    "collection_payment_fee": {},
+    "fulfilment_fee": {},
+    "shipping_fee": {},
+    "refund_deduction": {},
+    "tcs_tds_withholding": {},
+    "net_payout": {}
+  },
+  "additionalProperties": true
+}

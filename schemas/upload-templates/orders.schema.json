@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/uploads/orders.schema.json",
+  "title": "UploadTemplate_orders",
+  "type": "object",
+  "required": [
+    "order_id",
+    "order_item_id",
+    "order_date",
+    "channel",
+    "sku",
+    "quantity",
+    "gross_sales",
+    "seller_discount",
+    "tax_amount",
+    "payment_mode",
+    "status"
+  ],
+  "properties": {
+    "order_id": {},
+    "order_item_id": {},
+    "order_date": {},
+    "channel": {},
+    "sku": {},
+    "quantity": {},
+    "gross_sales": {},
+    "seller_discount": {},
+    "tax_amount": {},
+    "payment_mode": {},
+    "status": {}
+  },
+  "additionalProperties": true
+}

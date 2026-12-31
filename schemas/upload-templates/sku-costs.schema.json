@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/uploads/sku-costs.schema.json",
+  "title": "UploadTemplate_sku-costs",
+  "type": "object",
+  "required": [
+    "sku",
+    "product_name",
+    "unit_cogs",
+    "packaging_cost",
+    "gst_rate_pct",
+    "effective_from"
+  ],
+  "properties": {
+    "sku": {},
+    "product_name": {},
+    "unit_cogs": {},
+    "packaging_cost": {},
+    "gst_rate_pct": {},
+    "effective_from": {}
+  },
+  "additionalProperties": true
+}

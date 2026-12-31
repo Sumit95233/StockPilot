@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockpilot.example/schemas/uploads/returns.schema.json",
+  "title": "UploadTemplate_returns",
+  "type": "object",
+  "required": [
+    "return_id",
+    "order_id",
+    "order_item_id",
+    "return_date",
+    "channel",
+    "sku",
+    "return_type",
+    "quantity",
+    "refund_amount",
+    "reverse_shipping_cost",
+    "stock_condition"
+  ],
+  "properties": {
+    "return_id": {},
+    "order_id": {},
+    "order_item_id": {},
+    "return_date": {},
+    "channel": {},
+    "sku": {},
+    "return_type": {},
+    "quantity": {},
+    "refund_amount": {},
+    "reverse_shipping_cost": {},
+    "stock_condition": {}
+  },
+  "additionalProperties": true
+}
