@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import type { InventoryItem } from "@/types/stockpilot";
 import { formatINR } from "@/lib/format";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface InvData {
@@ -18,6 +19,7 @@ interface InvData {
 }
 
 export default function InventoryPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<InvData | null>(null);
   useEffect(() => { fetch("/api/analytics/inventory").then((r) => r.json()).then(setData); }, []);
   if (!data) return <LoadingState />;
@@ -59,14 +61,15 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-xs text-brand-900">
+      <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-xs text-brand-900"><strong>{t("Simple Stock Rule:", "Aasaan Stock Rule:")}</strong> {t("Under 14 days of stock left = reorder now so you never lose sales. 90+ days = slow-moving stock to clear via bundles!", "14 din se kam stock bacha = turant naya order do. 90 din se zyada = discount ya combo bana ke nikalo!")}</div>
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] text-slate-600">
         <strong>Roadmap Note:</strong> MVP Phase 1–5 prioritizes profitability &amp; reconciliation first. Below is the live preview of our SME reorder planning engine matching <code>services/data-engine/reorder.py</code>.
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Capital Tied Up" value={formatINR(data.capital_tied_inr)} sublabel={`${data.total_skus} SKU-outlet positions`} tone="brand" />
-        <KpiCard label="Suggested PO Cash" value={formatINR(data.total_reorder_po_inr)} sublabel={`${data.stockout_risk_count} SKU(s) need reorder`} tone={data.stockout_risk_count > 0 ? "warn" : "profit"} />
-        <KpiCard label="Slow-Moving (≥90d)" value={String(data.slow_mover_count)} sublabel="Consider bundle/clearance" tone="warn" />
+        <KpiCard label={t("Suggested PO Cash", "Naya Order Budget")} helpKey="rop" value={formatINR(data.total_reorder_po_inr)} sublabel={`${data.stockout_risk_count} SKU(s) need reorder`} tone={data.stockout_risk_count > 0 ? "warn" : "profit"} />
+        <KpiCard label={t("Slow-Moving (≥90d)", "Atka Hua Stock")} helpKey="days_of_cover" value={String(data.slow_mover_count)} sublabel="Consider bundle/clearance" tone="warn" />
         <KpiCard label="Healthy Stock" value={String(data.healthy_count)} sublabel="15–89 days of cover" tone="profit" />
       </div>
 
