@@ -2,13 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Download, HelpCircle, Sparkles, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Download, Eye, HelpCircle, PlayCircle, Sparkles, X } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary, TemplateType, UploadBatch } from "@/types/stockpilot";
 import { computeBusinessHealthScore } from "@/lib/engine/health-score";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart, TrendAreaChart, WaterfallChart } from "@/components/charts/AnalyticsCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { QuickTourModal } from "@/components/onboarding/QuickTourModal";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
@@ -41,10 +42,19 @@ export default function OverviewPage() {
   const { t } = useLanguage();
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [hideGuide, setHideGuide] = useState(false);
+  const [simpleView, setSimpleView] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
-    try { if (window.localStorage.getItem("sp_hide_quick_guide") === "1") setHideGuide(true); } catch { /* ignore */ }
+    try { if (window.localStorage.getItem("sp_hide_quick_guide") === "1") setHideGuide(true);
+      if (window.localStorage.getItem("sp_simple_view") === "1") setSimpleView(true); } catch { /* ignore */ }
   }, []);
+
+  function toggleSimpleView() {
+    const next = !simpleView;
+    setSimpleView(next);
+    try { window.localStorage.setItem("sp_simple_view", next ? "1" : "0"); } catch { /* ignore */ }
+  }
 
   function dismissGuide() {
     setHideGuide(true);
@@ -165,6 +175,12 @@ export default function OverviewPage() {
         description={t("See sales, expenses, ads profit, and money stuck with marketplaces — tap any (?) icon for simple ₹ examples.", "Bikri, kharcha, ads ke baad asli munafa aur kaha paisa fas raha hai — kisi bhi (?) pe click karke simple ₹ example dekho.")}
         actions={
           <>
+            <button type="button" onClick={() => setTourOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100">
+              <PlayCircle className="h-3.5 w-3.5" /> {t("30s Tour", "30s Tour")}
+            </button>
+            <button type="button" onClick={toggleSimpleView} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+              <Eye className="h-3.5 w-3.5" /> {simpleView ? t("Full View", "Pura View") : t("Simple View", "Aasaan View")}
+            </button>
             <a href={`/api/reports/export?type=executive${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <Download className="h-3.5 w-3.5" /> Export Summary CSV
             </a>
@@ -176,6 +192,38 @@ export default function OverviewPage() {
       />
 
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+
+      <div className={`rounded-2xl border p-5 shadow-card ${s.cm3 >= 0 ? "border-profit-200 bg-profit-50/40" : "border-loss-200 bg-loss-50/40"}`}>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-1">
+            <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.cm3 >= 0 ? "bg-profit-600 text-white" : "bg-loss-600 text-white"}`}>
+              {s.cm3 >= 0 ? t("Profitable Period", "Munafa Ho Raha Hai") : t("Needs Attention — Loss After Ads", "Dhyan Do — Ads Ke Baad Ghata")}
+            </span>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              {s.cm3 >= 0
+                ? t(`You sold ${formatINR(s.net_sales, true)} and kept ${formatINR(s.cm3)} true profit (${formatPct(s.cm3_pct)}).`, `${formatINR(s.net_sales, true)} ki bikri pe ${formatINR(s.cm3)} asli munafa (${formatPct(s.cm3_pct)}) bacha!`)
+                : t(`You sold ${formatINR(s.net_sales, true)}, but ended ${formatINR(Math.abs(s.cm3))} in loss after fees & ads.`, `${formatINR(s.net_sales, true)} ki bikri hui, par fees & ads ke baad ${formatINR(Math.abs(s.cm3))} ka ghata laga.`)}
+            </h2>
+            <p className="text-xs text-slate-600">
+              {t("Check Loss Alerts first to stop bleeding SKUs and copy fee claim tickets.", "Pehle Nuksan Alerts dekho aur zyada kati fee wapas maango.")}
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center lg:w-[44%]">
+            <div className="rounded-xl border border-slate-200 bg-white px-2 py-2.5">
+              <div className="text-[10px] font-medium text-slate-500">{t("1. You Sold", "1. Bikri Hui")}</div>
+              <div className="mt-0.5 whitespace-nowrap font-mono text-sm font-bold text-slate-900">{formatINR(s.net_sales, true)}</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white px-2 py-2.5">
+              <div className="text-[10px] font-medium text-slate-500">{t("2. Costs & Ads", "2. Kul Kharcha")}</div>
+              <div className="mt-0.5 whitespace-nowrap font-mono text-sm font-bold text-slate-700">{formatINR(s.cogs + s.variable_fees + s.ad_spend, true)}</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white px-2 py-2.5">
+              <div className="text-[10px] font-medium text-slate-500">{t("3. You Kept", "3. Bachat")}</div>
+              <div className={`mt-0.5 whitespace-nowrap font-mono text-sm font-bold ${s.cm3 >= 0 ? "text-profit-700" : "text-loss-700"}`}>{formatINR(s.cm3, true)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {!hideGuide && (
         <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3 text-xs">
@@ -246,6 +294,7 @@ export default function OverviewPage() {
         <KpiCard label={t("Pending Payout Gap", "Atka Hua Paisa")} helpKey="pending_sla" helpTop value={formatINR(s.settlement_gap_inr)} sublabel={`${data.reconciliation_summary.pending_settlement_count} orders past SLA • ${s.negative_margin_sku_count} neg-CM3 SKUs`} tone={s.settlement_gap_inr > 0 ? "warn" : "default"} />
       </div>
 
+      {!simpleView && (
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <SectionCard title="Profitability Waterfall (Gross → CM3)" subtitle="Exact frozen v1.0 rupee bridge from gross orders to marketing-adjusted profit">
           <WaterfallChart
@@ -258,11 +307,14 @@ export default function OverviewPage() {
             adSpend={s.ad_spend}
             cm3={s.cm3}
           />
+          <p className="mt-2 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">{t("How to read: Starts with Gross Sales on left, subtracts costs step by step, final bar = your pocket profit.", "Kaise padhein: Baayein se bikri shuru hoti hai, har kharcha katke aakhiri bar asli bachat hai.")}</p>
         </SectionCard>
         <SectionCard title="Daily Net Sales vs CM2 vs CM3" subtitle="Spot days where ad spend or returns dragged contribution negative">
           <TrendAreaChart rows={data.daily_trend} />
+          <p className="mt-2 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">{t("How to read: Blue line = sales; purple dipping below ₹0 = ads/returns ate profit that day.", "Kaise padhein: Neeli line = bikri; purple line 0 se neeche matlab us din ghata hua.")}</p>
         </SectionCard>
       </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <SectionCard className="xl:col-span-3" title="Channel Contribution Comparison" subtitle="Amazon, Flipkart, Myntra & Shopify side-by-side">
@@ -298,6 +350,7 @@ export default function OverviewPage() {
           </div>
         </SectionCard>
       </div>
+      <QuickTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
