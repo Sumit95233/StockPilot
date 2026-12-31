@@ -1,0 +1,7 @@
+# Default repository ownership
+* @Sumit95233
+
+# Metric definitions and canonical schemas require careful review
+/docs/metrics/ @Sumit95233
+/schemas/ @Sumit95233
+/templates/csv/ @Sumit95233
