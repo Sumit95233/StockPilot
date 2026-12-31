@@ -23,7 +23,7 @@ export default function ProfitabilityPage() {
   const { t } = useLanguage();
   const [data, setData] = useState<ProfData | null>(null);
   const [query, setQuery] = useState("");
-  const [onlyProblem, setOnlyProblem] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "profit" | "loss" | "missing">("all");
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
   const [sortBy, setSortBy] = useState<"net_sales" | "cm1" | "cm2" | "cm3">("cm3");
@@ -40,7 +40,9 @@ export default function ProfitabilityPage() {
     if (!data) return [];
     const list = data.sku_profitability.filter((s) => {
       if (query && !`${s.sku} ${s.product_name}`.toLowerCase().includes(query.toLowerCase())) return false;
-      if (onlyProblem && s.data_quality_flags.length === 0) return false;
+      if (statusFilter === "profit" && (s.data_quality_flags.includes("UNMATCHED_SKU") || s.cm3 === null || s.cm3 < 0)) return false;
+      if (statusFilter === "loss" && (s.data_quality_flags.includes("UNMATCHED_SKU") || s.cm3 === null || s.cm3 >= 0)) return false;
+      if (statusFilter === "missing" && !s.data_quality_flags.includes("UNMATCHED_SKU")) return false;
       return true;
     });
     return [...list].sort((a, b) => {
@@ -48,7 +50,7 @@ export default function ProfitabilityPage() {
       const bv = b[sortBy] ?? 9e12;
       return sortDir === "asc" ? av - bv : bv - av;
     });
-  }, [data, query, onlyProblem, sortBy, sortDir]);
+  }, [data, query, statusFilter, sortBy, sortDir]);
 
   if (!data) return <LoadingState />;
   const s = data.summary;
@@ -107,12 +109,27 @@ export default function ProfitabilityPage() {
                 className="rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-600 focus:bg-white"
               />
             </label>
-            <button
-              onClick={() => setOnlyProblem(!onlyProblem)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${onlyProblem ? "border-loss-600 bg-loss-50 text-loss-700" : "border-slate-200 bg-white text-slate-600"}`}
-            >
-              {onlyProblem ? "Flagged Only ✓" : "Filter Flagged"}
-            </button>
+            <div className="flex flex-wrap gap-1">
+              {(
+                [
+                  { k: "all", label: t("All", "Sab"), count: data.sku_profitability.length, cls: "bg-slate-900 text-white" },
+                  { k: "profit", label: t("Profit", "Munafa"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 >= 0).length, cls: "bg-profit-600 text-white" },
+                  { k: "loss", label: t("Loss", "Ghata"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 < 0).length, cls: "bg-loss-600 text-white" },
+                  { k: "missing", label: t("Add Cost", "Cost Daalo"), count: data.sku_profitability.filter((x) => x.data_quality_flags.includes("UNMATCHED_SKU")).length, cls: "bg-warn-600 text-white" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.k}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.k)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                    statusFilter === tab.k ? tab.cls : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
+            </div>
           </div>
         }
       >
