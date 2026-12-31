@@ -17,7 +17,7 @@ test("Wave 10: Upload Center column cheat-sheet matches canonical templates/csv 
 
 test("Wave 10: QuickTourModal exists and is wired into /overview and /help", () => {
   const tour = fs.readFileSync(path.join(repoRoot, "apps/web/src/components/onboarding/QuickTourModal.tsx"), "utf8");
-  assert.ok(tour.includes("role="dialog"") && tour.includes("Let's Start!"));
+  assert.ok(tour.includes('role="dialog"') && tour.includes("Let's Start!"));
   const ov = fs.readFileSync(path.join(repoRoot, "apps/web/src/app/(dashboard)/overview/page.tsx"), "utf8");
   const help = fs.readFileSync(path.join(repoRoot, "apps/web/src/app/help/page.tsx"), "utf8");
   assert.ok(ov.includes("QuickTourModal") && ov.includes("Simple View"));
