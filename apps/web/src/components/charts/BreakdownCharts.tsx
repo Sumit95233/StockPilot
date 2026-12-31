@@ -103,3 +103,28 @@ export function SkuCm3DivergingChart({ rows }: { rows: SkuProfitabilityRow[] }) 
     </div>
   );
 }
+
+export function SimulatorBridgeChart({
+  data,
+}: {
+  data: { name: string; value: number; color: string }[];
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+          <XAxis dataKey="name" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
+          <YAxis tick={axisStyle} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+          <ReferenceLine y={0} stroke="#94A3B8" />
+          <Tooltip formatter={(v: number) => [formatINR(v), "Impact"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            {data.map((d) => (
+              <Cell key={d.name} fill={d.color} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
