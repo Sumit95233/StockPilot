@@ -1,18 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, CircleDashed, Save } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, CircleDashed, Download, Save, ShieldCheck } from "lucide-react";
 import type { WorkspaceConfig } from "@/types/stockpilot";
 import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 export default function SettingsPage() {
   const [cfg, setCfg] = useState<WorkspaceConfig | null>(null);
   const [saved, setSaved] = useState(false);
+  const [session, setSession] = useState<{ email?: string; role?: string; authenticated?: boolean; auth_backend?: string } | null>(null);
   const [release, setRelease] = useState<{ passed_count: number; total_count: number; storage_mode: string; checks: { id: number; title: string; passed: boolean; detail: string }[] } | null>(null);
 
   useEffect(() => {
     fetch("/api/workspaces").then((r) => r.json()).then((d) => setCfg(d.config));
     fetch("/api/release-check").then((r) => r.json()).then(setRelease);
+    fetch("/api/auth/session").then((r) => r.json()).then(setSession).catch(() => undefined);
   }, []);
 
   async function save(e: React.FormEvent) {
@@ -104,6 +107,29 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
       )}
+
+      <SectionCard title="Workspace Access &amp; DPDP Data Portability" subtitle="Manage signed session credentials and export complete workspace backups">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="space-y-1 text-slate-600">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-brand-600" />
+              <span className="font-semibold text-slate-900">{session?.email ?? "demo@kavericraft.example"}</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-600">{session?.role ?? "owner"}</span>
+            </div>
+            <div className="text-[11px] text-slate-500">
+              Auth backend: {session?.auth_backend === "neon_postgres" ? "Neon PostgreSQL (salted scrypt)" : "Local demo mode"} • Cookie: {session?.authenticated ? "Signed HttpOnly Secure" : "Public demo default"}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/reports/export?type=backup" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+              <Download className="h-3.5 w-3.5" /> DPDP JSON Backup
+            </a>
+            <Link href="/login" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+              Switch Account / Sign Out
+            </Link>
+          </div>
+        </div>
+      </SectionCard>
     </div>
   );
 }
