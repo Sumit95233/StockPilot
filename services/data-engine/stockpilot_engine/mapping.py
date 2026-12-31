@@ -7,13 +7,14 @@ from .cleaning import normalize_header
 
 
 def apply_column_mapping(row: dict[str, str], mapping: dict[str, str]) -> dict[str, str]:
+    normalized = {normalize_header(k): v for k, v in row.items()}
     if not mapping:
-        return dict(row)
-    out = dict(row)
+        return normalized
+    out = dict(normalized)
     for raw_col, canonical_col in mapping.items():
         raw_key = normalize_header(raw_col)
-        if raw_key in row and canonical_col not in out:
-            out[canonical_col] = row[raw_key]
+        if raw_key in normalized and canonical_col not in out:
+            out[canonical_col] = normalized[raw_key]
     return out
 
 
