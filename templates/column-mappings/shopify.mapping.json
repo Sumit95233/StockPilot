@@ -1,12 +1,50 @@
 {
   "platform": "shopify",
-  "display_name": "Shopify",
-  "status": "placeholder_pending_phase_2_sample_verification",
+  "display_name": "Shopify Admin Orders Export",
+  "status": "v1_draft_ready_for_pilot_verification",
   "templates": {
-    "orders": {},
-    "returns": {},
-    "settlements": {},
-    "ad_spend": {}
-  },
-  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+    "orders": {
+      "Name": "order_id",
+      "Created at": "order_date",
+      "Lineitem sku": "sku",
+      "Lineitem name": "product_name",
+      "Lineitem quantity": "quantity",
+      "Lineitem price": "gross_sales",
+      "Discount Amount": "seller_discount",
+      "Taxes": "tax_amount",
+      "Shipping": "shipping_charged_to_customer",
+      "Fulfillment Status": "status",
+      "Payment Method": "payment_mode",
+      "Email": "customer_id"
+    },
+    "returns": {
+      "Refund ID": "return_id",
+      "Order Name": "order_id",
+      "Refund Date": "return_date",
+      "SKU": "sku",
+      "Quantity": "quantity",
+      "Refund Amount": "refund_amount",
+      "Return Shipping": "reverse_shipping_cost",
+      "Restocked": "stock_condition",
+      "Note": "reason"
+    },
+    "settlements": {
+      "Payout ID": "settlement_id",
+      "Payout Date": "settlement_date",
+      "Order": "order_id",
+      "Amount": "gross_payment",
+      "Fee": "collection_payment_fee",
+      "Shipping Cost": "shipping_fee",
+      "Refunds": "refund_deduction",
+      "Net": "net_payout",
+      "Bank Reference": "utr_reference"
+    },
+    "ad_spend": {
+      "Reporting starts": "spend_date",
+      "Campaign name": "campaign_name",
+      "Amount spent (INR)": "spend_amount",
+      "Purchases conversion value": "attributed_revenue",
+      "Purchases": "attributed_orders"
+    }
+  }
 }
