@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed (Wave 12 — Full-Site Audit: 75/75 Live Checks, Blob Hygiene & 100/100 Multi-Page A11y)
+- Cleaned 1 orphaned private Vercel Blob error report (`errors/93d7e8c3-.../rejected_rows.csv`) discovered by the 75-point production hygiene audit (`0` orphaned blobs, `0` orphaned test users).
+- Raised dark sidebar labels (`AppShell.tsx`) from `slate-500` (4.23:1) to WCAG AA `slate-400` (8.0:1) on `slate-950`.
+- Bound explicit `htmlFor` / `id` / `aria-label` attributes on every form control in `/uploads` (`upload-template-type`, `upload-source-format`, `upload-file-input`) and `/settings` (7 fields), eliminating Lighthouse `label` / `select-name` / `agent-accessibility-tree` errors.
+- Raised remaining light-surface `text-slate-400`/`500` helper labels to WCAG AA `text-slate-600` across `/welcome`, `/uploads`, `/profitability`, `/reconciliation`, `/reports/print`, `/inventory`, `/settings`, and `SkuDetailDrawer`.
+- Added 2 regression tests in `apps/web/src/lib/engine/tests/wave12.test.mjs` (**33/33** web tests passing).
+
 ### Added (Wave 11 — Skills-Driven Upgrade: Vercel Custom Metrics, PWA, Dynamic OG & Lighthouse 100s)
 - Added **`@vercel/functions@4.0.10`** low-cardinality Custom Metrics wrapper (`apps/web/src/lib/metrics.ts`) and instrumented 6 core Vercel Functions (`auth.register`, `auth.login`, `upload.processed`, `upload.rows_total`, `insights.ask`, `export.generated`, `cron.refresh` + `*.duration_ms` — zero PII tags).
 - Added installable **PWA Web App Manifest** (`apps/web/src/app/manifest.ts`) and dynamic **1200×630 OpenGraph preview image** (`apps/web/src/app/opengraph-image.tsx`) for crisp WhatsApp/LinkedIn/X shares.
