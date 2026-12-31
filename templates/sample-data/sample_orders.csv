@@ -1,0 +1,57 @@
+order_id,order_item_id,order_date,channel,sku,product_name,quantity,payment_mode,gross_sales,seller_discount,tax_amount,shipping_charged_to_customer,status,customer_id,is_new_customer
+SP-AMA-1001,SP-AMA-1001-1,2026-11-25,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,prepaid,549.00,0.00,65.88,0.00,delivered,CUST-101,true
+SP-FLI-1002,SP-FLI-1002-1,2026-11-26,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,0.00,59.88,0.00,delivered,CUST-102,true
+SP-MYN-1003,SP-MYN-1003-1,2026-11-26,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,cod,1699.00,0.00,84.95,0.00,delivered,CUST-103,true
+SP-SHO-1004,SP-SHO-1004-1,2026-11-27,shopify,KC-MUG-CER,Jaipur Ceramic Mug Set,1,prepaid,799.00,0.00,95.88,0.00,delivered,CUST-104,true
+SP-AMA-1005,SP-AMA-1005-1,2026-11-28,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,71.92,99.25,0.00,cancelled,CUST-105,true
+SP-FLI-1006,SP-FLI-1006-1,2026-11-28,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,delivered,CUST-106,true
+SP-MYN-1007,SP-MYN-1007-1,2026-11-29,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,prepaid,749.00,0.00,37.45,0.00,delivered,CUST-107,true
+SP-SHO-1008,SP-SHO-1008-1,2026-11-29,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,prepaid,1299.00,0.00,64.95,0.00,delivered,CUST-108,true
+SP-AMA-1009,SP-AMA-1009-1,2026-11-30,amazon,KC-TOTE-JUT,Block-Print Jute Tote,2,cod,1098.00,0.00,131.76,0.00,rto,CUST-109,true
+SP-FLI-1010,SP-FLI-1010-1,2026-12-01,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,39.92,55.09,0.00,delivered,CUST-110,true
+SP-MYN-1011,SP-MYN-1011-1,2026-12-01,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,prepaid,1699.00,0.00,84.95,0.00,returned,CUST-111,true
+SP-SHO-1012,SP-SHO-1012-1,2026-12-02,shopify,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,cod,899.00,0.00,107.88,0.00,delivered,CUST-112,true
+SP-AMA-1013,SP-AMA-1013-1,2026-12-02,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,0.00,107.88,0.00,delivered,CUST-113,true
+SP-FLI-1014,SP-FLI-1014-1,2026-12-03,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,delivered,CUST-114,true
+SP-MYN-1015,SP-MYN-1015-1,2026-12-04,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,59.92,34.45,0.00,rto,CUST-115,true
+SP-SHO-1016,SP-SHO-1016-1,2026-12-04,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,prepaid,1299.00,0.00,64.95,0.00,delivered,CUST-116,true
+SP-AMA-1017,SP-AMA-1017-1,2026-12-05,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,prepaid,549.00,0.00,65.88,0.00,delivered,CUST-117,true
+SP-FLI-1018,SP-FLI-1018-1,2026-12-05,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,2,cod,998.00,0.00,119.76,0.00,delivered,CUST-118,true
+SP-MYN-1019,SP-MYN-1019-1,2026-12-06,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,prepaid,1699.00,0.00,84.95,0.00,delivered,CUST-119,true
+SP-SHO-1020,SP-SHO-1020-1,2026-12-07,shopify,KC-MUG-CER,Jaipur Ceramic Mug Set,1,prepaid,799.00,63.92,88.21,0.00,delivered,CUST-120,true
+SP-AMA-1021,SP-AMA-1021-1,2026-12-07,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,cod,899.00,0.00,107.88,0.00,rto,CUST-121,true
+SP-FLI-1022,SP-FLI-1022-1,2026-12-08,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,delivered,CUST-122,true
+SP-MYN-1023,SP-MYN-1023-1,2026-12-08,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,prepaid,749.00,0.00,37.45,0.00,returned,CUST-123,true
+SP-SHO-1024,SP-SHO-1024-1,2026-12-09,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,cod,1299.00,0.00,64.95,0.00,delivered,CUST-124,true
+SP-AMA-1025,SP-AMA-1025-1,2026-12-10,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,prepaid,549.00,43.92,60.61,0.00,delivered,CUST-125,true
+SP-FLI-1026,SP-FLI-1026-1,2026-12-10,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,0.00,59.88,0.00,delivered,CUST-126,true
+SP-MYN-1027,SP-MYN-1027-1,2026-12-11,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,2,cod,3398.00,0.00,169.90,0.00,rto,CUST-127,true
+SP-SHO-1028,SP-SHO-1028-1,2026-12-11,shopify,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,0.00,107.88,0.00,delivered,CUST-128,true
+SP-AMA-1029,SP-AMA-1029-1,2026-12-12,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,0.00,107.88,0.00,delivered,CUST-129,true
+SP-FLI-1030,SP-FLI-1030-1,2026-12-13,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,59.92,34.45,0.00,delivered,CUST-130,true
+SP-MYN-1031,SP-MYN-1031-1,2026-12-13,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,prepaid,749.00,0.00,37.45,0.00,cancelled,CUST-131,true
+SP-SHO-1032,SP-SHO-1032-1,2026-12-14,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,prepaid,1299.00,0.00,64.95,0.00,delivered,CUST-132,true
+SP-AMA-1033,SP-AMA-1033-1,2026-12-14,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,cod,549.00,0.00,65.88,0.00,delivered,CUST-133,true
+SP-FLI-1034,SP-FLI-1034-1,2026-12-15,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,0.00,59.88,0.00,delivered,CUST-100,true
+SP-MYN-1035,SP-MYN-1035-1,2026-12-16,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,prepaid,1699.00,135.92,78.15,0.00,returned,CUST-101,false
+SP-SHO-1036,SP-SHO-1036-1,2026-12-16,shopify,KC-MUG-CER,Jaipur Ceramic Mug Set,2,cod,1598.00,0.00,191.76,0.00,delivered,CUST-102,false
+SP-AMA-1037,SP-AMA-1037-1,2026-12-17,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,0.00,107.88,0.00,delivered,CUST-103,false
+SP-FLI-1038,SP-FLI-1038-1,2026-12-17,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,delivered,CUST-104,false
+SP-MYN-1039,SP-MYN-1039-1,2026-12-18,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,rto,CUST-105,false
+SP-SHO-1040,SP-SHO-1040-1,2026-12-19,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,prepaid,1299.00,103.92,59.75,0.00,delivered,CUST-106,false
+SP-AMA-1041,SP-AMA-1041-1,2026-12-19,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,prepaid,549.00,0.00,65.88,0.00,delivered,CUST-107,false
+SP-FLI-1042,SP-FLI-1042-1,2026-12-20,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,0.00,59.88,0.00,delivered,CUST-108,false
+SP-MYN-1043,SP-MYN-1043-1,2026-12-20,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,prepaid,1699.00,0.00,84.95,0.00,delivered,CUST-109,false
+SP-SHO-1044,SP-SHO-1044-1,2026-12-21,shopify,KC-MUG-CER,Jaipur Ceramic Mug Set,1,prepaid,799.00,0.00,95.88,0.00,delivered,CUST-110,false
+SP-AMA-1045,SP-AMA-1045-1,2026-12-22,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),2,cod,1798.00,143.84,198.50,0.00,rto,CUST-111,false
+SP-FLI-1046,SP-FLI-1046-1,2026-12-22,flipkart,KC-SCARF-LIN,Handloom Linen Scarf,1,cod,749.00,0.00,37.45,0.00,delivered,CUST-112,false
+SP-MYN-1047,SP-MYN-1047-1,2026-12-23,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,prepaid,749.00,0.00,37.45,0.00,delivered,CUST-113,false
+SP-SHO-1048,SP-SHO-1048-1,2026-12-23,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,cod,1299.00,0.00,64.95,0.00,delivered,CUST-114,false
+SP-AMA-1049,SP-AMA-1049-1,2026-12-24,amazon,KC-TOTE-JUT,Block-Print Jute Tote,1,prepaid,549.00,0.00,65.88,0.00,returned,CUST-115,false
+SP-FLI-1050,SP-FLI-1050-1,2026-12-25,flipkart,KC-CANDLE-SOY,Sandalwood Soy Candle,1,cod,499.00,39.92,55.09,0.00,delivered,CUST-116,false
+SP-MYN-1051,SP-MYN-1051-1,2026-12-25,myntra,KC-DUP-SLK,Banarasi Silk Dupatta,1,cod,1699.00,0.00,84.95,0.00,delivered,CUST-117,false
+SP-SHO-1052,SP-SHO-1052-1,2026-12-26,shopify,KC-MUG-CER,Jaipur Ceramic Mug Set,1,prepaid,799.00,0.00,95.88,0.00,delivered,CUST-118,false
+SP-AMA-1053,SP-AMA-1053-1,2026-12-26,amazon,KC-GIFT-BOX,Festive Gift Hamper (Unmapped SKU),1,prepaid,899.00,0.00,107.88,0.00,delivered,CUST-119,false
+SP-FLI-1054,SP-FLI-1054-1,2026-12-27,flipkart,KC-LAMP-BRS,Hammered Brass Table Lamp,2,cod,3798.00,0.00,455.76,0.00,delivered,CUST-120,false
+SP-MYN-1055,SP-MYN-1055-1,2026-12-28,myntra,KC-SCARF-LIN,Handloom Linen Scarf,1,prepaid,749.00,59.92,34.45,0.00,delivered,CUST-121,false
+SP-SHO-1056,SP-SHO-1056-1,2026-12-28,shopify,KC-KURTA-IND,Indigo Cotton Kurta,1,prepaid,1299.00,0.00,64.95,0.00,delivered,CUST-122,false

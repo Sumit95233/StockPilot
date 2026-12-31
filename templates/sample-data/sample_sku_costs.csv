@@ -1,0 +1,8 @@
+sku,product_name,category,unit_cogs,packaging_cost,gst_rate_pct,hsn_code,effective_from,effective_to
+KC-KURTA-IND,Indigo Cotton Kurta,Apparel,360.00,22.00,5,6204,2026-01-01,
+KC-DUP-SLK,Banarasi Silk Dupatta,Apparel,480.00,25.00,5,6214,2026-01-01,
+KC-LAMP-BRS,Hammered Brass Table Lamp,Home Decor,620.00,45.00,12,9405,2026-01-01,
+KC-TOTE-JUT,Block-Print Jute Tote,Accessories,190.00,18.00,12,4202,2026-01-01,
+KC-MUG-CER,Jaipur Ceramic Mug Set,Kitchen,240.00,35.00,12,6912,2026-01-01,
+KC-SCARF-LIN,Handloom Linen Scarf,Accessories,310.00,15.00,5,6214,2026-01-01,
+KC-CANDLE-SOY,Sandalwood Soy Candle,Home Decor,150.00,20.00,18,3406,2026-01-01,

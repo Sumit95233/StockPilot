@@ -1,0 +1,10 @@
+spend_date,channel,ad_platform,campaign_name,sku,spend_amount,attributed_revenue,attributed_orders,new_customers_acquired
+2026-12-01,amazon,amazon_ads,SP - Kurta Hero,KC-KURTA-IND,1850.00,9600.00,8,6
+2026-12-08,amazon,amazon_ads,SP - Linen Scarf Push,KC-SCARF-LIN,4200.00,3100.00,4,3
+2026-12-15,amazon,amazon_ads,SB - Brand Store,,1400.00,5200.00,5,4
+2026-12-05,flipkart,flipkart_ads,PLA - Home Decor,KC-LAMP-BRS,1600.00,7400.00,4,3
+2026-12-18,flipkart,flipkart_ads,PLA - General Catalog,,1250.00,3900.00,4,3
+2026-12-06,myntra,myntra_ads,Myntra Silk Spotlight,KC-DUP-SLK,2100.00,8400.00,5,4
+2026-12-14,myntra,myntra_ads,Myntra Scarf Clearance,KC-SCARF-LIN,2950.00,2100.00,3,2
+2026-12-04,shopify,meta_ads,Meta D2C Prospecting,,2200.00,11400.00,9,8
+2026-12-16,shopify,google_ads,Google Shopping Mugs,KC-MUG-CER,950.00,4800.00,6,4
