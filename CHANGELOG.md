@@ -54,3 +54,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Propagated `?channel=...&from=...&to=...` filter slicing to `/api/reports/export`, `/api/analytics/leakage`, `/api/analytics/rto-risk`, and UI export buttons (maintaining `Dashboard == Export` even on filtered views).
 - Added `SkuCm3DivergingChart` (winners vs bleeders) on `/profitability`, dynamic `rto_alert_pct` threshold on Sales chart, and `Escape` close support on `SkuDetailDrawer`.
 - Added Python `reorder.py` (SME safety-stock & PO planner), `test_contract_drift.py` (SQL ↔ TS ↔ OpenAPI ↔ CSV drift guard), `benchmark_scale.py` (5,000-order benchmark), clear `.xlsx` web upload guidance, and `.github/dependabot.yml`.
+
+### Added (Wave 7 — Actionable Reorder Planning, E2E Smoke CLI & Executive One-Pager)
+- Enriched **Inventory Analytics Preview** (`/inventory`) with safety-stock ROP, suggested PO quantity, and estimated PO working capital (`₹`) matching `reorder.py`.
+- Added `scripts/smoke_live.py` one-command E2E verifier for local and Vercel preview URLs.
+- Added `test_e2e_pipeline.py` (31/31 Python tests passing), structured `job_run_id` / `duration_ms` on daily refresh cron, `whitespace-nowrap` polish across monetary tables, CI status badge on `README.md`, and `docs/product/executive-one-pager.md`.
