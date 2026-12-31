@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { TemplateType } from "@/types/stockpilot";
 import type { UploadSourceFormat } from "@/lib/engine/mapping";
+import { requireWorkspaceAction } from "@/lib/auth/guard";
 import { getStore, processCsvUpload } from "@/lib/store";
 
 const VALID_TYPES = new Set<TemplateType>(["orders", "returns", "settlements", "ad_spend", "sku_costs"]);
@@ -11,6 +12,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const guard = requireWorkspaceAction(req, "upload_files");
+  if (!guard.ok) return guard.response;
   try {
     const contentType = req.headers.get("content-type") ?? "";
     let templateType = "";

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireWorkspaceAction } from "@/lib/auth/guard";
 import { getStore, resetStore, updateConfig } from "@/lib/store";
 
 export async function GET() {
@@ -17,6 +18,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const guard = requireWorkspaceAction(req, "edit_settings");
+  if (!guard.ok) return guard.response;
   const body = await req.json();
   const s = updateConfig({
     ...(body.name !== undefined ? { name: String(body.name).trim() || "StockPilot Workspace" } : {}),
@@ -31,6 +34,8 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const guard = requireWorkspaceAction(req, "delete_workspace_data");
+  if (!guard.ok) return guard.response;
   const body = await req.json();
   const action = body?.action;
   if (action === "load_demo") {

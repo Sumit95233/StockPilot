@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireWorkspaceAction } from "@/lib/auth/guard";
 import { getStore, toggleExceptionAck } from "@/lib/store";
 
 export async function GET() {
@@ -11,6 +12,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const guard = requireWorkspaceAction(req, "acknowledge_alerts");
+  if (!guard.ok) return guard.response;
   const body = await req.json();
   if (!body?.id) {
     return NextResponse.json({ error: { code: "MISSING_ID", message: "Alert id is required." } }, { status: 400 });
