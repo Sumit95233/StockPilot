@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import { CheckCircle2, CircleDashed, Save } from "lucide-react";
 import type { WorkspaceConfig } from "@/types/stockpilot";
 import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 export default function SettingsPage() {
   const [cfg, setCfg] = useState<WorkspaceConfig | null>(null);
   const [saved, setSaved] = useState(false);
+  const [release, setRelease] = useState<{ passed_count: number; total_count: number; storage_mode: string; checks: { id: number; title: string; passed: boolean; detail: string }[] } | null>(null);
 
-  useEffect(() => { fetch("/api/workspaces").then((r) => r.json()).then((d) => setCfg(d.config)); }, []);
+  useEffect(() => {
+    fetch("/api/workspaces").then((r) => r.json()).then((d) => setCfg(d.config));
+    fetch("/api/release-check").then((r) => r.json()).then(setRelease);
+  }, []);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +80,30 @@ export default function SettingsPage() {
           </div>
         </form>
       </SectionCard>
+
+      {release && (
+        <SectionCard
+          title={`First-Release Readiness (${release.passed_count}/${release.total_count} passing)`}
+          subtitle={`Runtime storage mode: ${release.storage_mode} • Live blueprint verification gate`}
+        >
+          <div className="divide-y divide-slate-100">
+            {release.checks.map((ck) => (
+              <div key={ck.id} className="flex items-start justify-between gap-3 py-2.5 text-xs">
+                <div className="flex items-start gap-2.5">
+                  {ck.passed ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-profit-600" /> : <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-warn-600" />}
+                  <div>
+                    <div className="font-semibold text-slate-900">{ck.id}. {ck.title}</div>
+                    <div className="text-[11px] text-slate-500">{ck.detail}</div>
+                  </div>
+                </div>
+                <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${ck.passed ? "bg-profit-50 text-profit-700" : "bg-warn-50 text-warn-700"}`}>
+                  {ck.passed ? "Pass" : "Pending"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      )}
     </div>
   );
 }
