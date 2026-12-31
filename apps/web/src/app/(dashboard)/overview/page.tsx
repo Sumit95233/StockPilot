@@ -16,7 +16,7 @@ import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filt
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { QuickTourModal } from "@/components/onboarding/QuickTourModal";
 import { HelpTip } from "@/components/ui/HelpTip";
-import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface OverviewData {
   available_channels: string[];
@@ -46,6 +46,8 @@ export default function OverviewPage() {
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const { t } = useLanguage();
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [hideGuide, setHideGuide] = useState(false);
   const [simpleView, setSimpleView] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -66,14 +68,28 @@ export default function OverviewPage() {
     try { window.localStorage.setItem("sp_hide_quick_guide", "1"); } catch { /* ignore */ }
   }
 
-  const loadAll = (f: FilterState) => {
-    fetch(`/api/analytics/overview${buildFilterQuery(f)}`).then((r) => r.json()).then(setData);
-  };
-
   useEffect(() => {
-    loadAll(filter);
-    fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads ?? [])).catch(() => undefined);
-  }, [filter]);
+    const ctrl = new AbortController();
+    const { signal } = ctrl;
+    setLoadError(null);
+    void Promise.all([
+      fetch(`/api/analytics/overview${buildFilterQuery(filter)}`, { signal }).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }),
+      fetch("/api/uploads", { signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([ovData, upData]) => {
+        if (signal.aborted) return;
+        setData(ovData);
+        if (upData) setUploads(upData.uploads ?? []);
+      })
+      .catch((err) => {
+        if (signal.aborted) return;
+        setLoadError(err instanceof Error ? err.message : "Network error");
+      });
+    return () => ctrl.abort();
+  }, [filter, retryKey]);
 
   const health = useMemo(() => {
     if (!data || data.summary.total_orders === 0) return null;
@@ -107,6 +123,7 @@ export default function OverviewPage() {
     }
   }
 
+  if (loadError) return <ErrorState title={t("Could not load summary", "Summary load nahi ho payi")} body={t(`Server returned: ${loadError}. Check your connection and retry.`, `Connection problem (${loadError}). Dobara try karein.`)} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
   const s = data.summary;
 
@@ -196,7 +213,7 @@ export default function OverviewPage() {
         }
       />
 
-      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+      <FilterBar value={filter} channels={data.available_channels ?? []} anchorDate={data.period_end || undefined} onChange={setFilter} />
 
       <div className={`rounded-2xl border p-5 shadow-card ${s.cm3 >= 0 ? "border-profit-200 bg-profit-50/40" : "border-loss-200 bg-loss-50/40"}`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
