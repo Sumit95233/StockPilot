@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
+import { Check, Copy, Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
 import type { TemplateType, UploadBatch } from "@/types/stockpilot";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+
+const TEMPLATE_HEADERS: Record<TemplateType, string> = {
+  orders: "order_id,order_item_id,order_date,channel,sku,product_name,quantity,payment_mode,gross_sales,seller_discount,tax_amount,shipping_charged_to_customer,status,customer_id,is_new_customer",
+  returns: "return_id,order_id,order_item_id,return_date,channel,sku,return_type,quantity,refund_amount,reverse_shipping_cost,non_recoverable_fees,stock_condition,reason",
+  settlements: "settlement_id,settlement_date,channel,order_id,order_item_id,gross_payment,marketplace_commission,fixed_closing_fee,collection_payment_fee,fulfilment_fee,shipping_fee,refund_deduction,tcs_tds_withholding,expected_total_fee,net_payout,utr_reference",
+  ad_spend: "spend_date,channel,ad_platform,campaign_name,sku,spend_amount,attributed_revenue,attributed_orders,new_customers_acquired",
+  sku_costs: "sku,product_name,category,unit_cogs,packaging_cost,gst_rate_pct,hsn_code,effective_from,effective_to",
+};
 
 const TEMPLATES: { type: TemplateType; label: string; desc: string }[] = [
   { type: "orders", label: "Orders", desc: "order_id, order_date, channel, sku, quantity, gross_sales, status" },
@@ -26,6 +34,13 @@ export default function UploadsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [copiedHdr, setCopiedHdr] = useState(false);
+
+  async function copyHeaders() {
+    await navigator.clipboard.writeText(TEMPLATE_HEADERS[templateType]);
+    setCopiedHdr(true);
+    setTimeout(() => setCopiedHdr(false), 1600);
+  }
 
   const load = () => fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads));
   useEffect(() => { load(); }, []);
@@ -164,6 +179,23 @@ export default function UploadsPage() {
                 onChange={(e) => { void selectFile(e.target.files?.[0] ?? null); }}
                 className="mx-auto mt-3 block max-w-xs text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
               />
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px]">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-slate-700">
+                  {t(`Expected columns for "${templateType}"`, `"${templateType}" ke sample columns`)} ({TEMPLATE_HEADERS[templateType].split(",").length})
+                </span>
+                <button type="button" onClick={copyHeaders} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-100">
+                  {copiedHdr ? <Check className="h-3 w-3 text-profit-600" /> : <Copy className="h-3 w-3" />}
+                  {copiedHdr ? t("Copied!", "Copy Ho Gaya!") : t("Copy Headers", "Headers Copy")}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {TEMPLATE_HEADERS[templateType].split(",").map((col) => (
+                  <span key={col} className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 ring-1 ring-slate-200">{col}</span>
+                ))}
+              </div>
             </div>
 
             {previewLines.length > 0 && (
