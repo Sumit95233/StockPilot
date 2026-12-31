@@ -76,9 +76,9 @@ export default function SalesPage() {
                     </td>
                     <td className="px-2 py-2.5 text-right">{sku.total_orders}</td>
                     <td className="px-2 py-2.5 text-right">{sku.units_ordered}</td>
-                    <td className="px-2 py-2.5 text-right font-mono">{formatINR(sku.gross_sales)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono text-loss-700">{formatINR(sku.refunds)}</td>
-                    <td className="py-2.5 pl-2 text-right font-mono font-semibold">{formatINR(sku.net_sales)}</td>
+                    <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(sku.gross_sales)}</td>
+                    <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono text-loss-700">{formatINR(sku.refunds)}</td>
+                    <td className="py-2.5 pl-2 whitespace-nowrap text-right font-mono font-semibold">{formatINR(sku.net_sales)}</td>
                   </tr>
                 ))}
               </tbody>

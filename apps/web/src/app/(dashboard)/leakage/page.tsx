@@ -73,8 +73,8 @@ export default function LeakagePage() {
                     <td className="px-2 py-2 uppercase text-slate-600">{row.payment_mode}</td>
                     <td className="px-2 py-2 text-right">{row.shipped_orders}</td>
                     <td className="px-2 py-2 text-right">{row.rto_orders}</td>
-                    <td className="px-2 py-2 text-right font-mono font-semibold">{formatPct(row.rto_rate_pct)}</td>
-                    <td className="px-2 py-2 text-right font-mono">{formatPct(row.return_rate_pct)}</td>
+                    <td className="px-2 py-2 whitespace-nowrap text-right font-mono font-semibold">{formatPct(row.rto_rate_pct)}</td>
+                    <td className="px-2 py-2 whitespace-nowrap text-right font-mono">{formatPct(row.return_rate_pct)}</td>
                     <td className="py-2 pl-2">
                       <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${row.risk_level === "HIGH" ? "bg-loss-50 text-loss-700" : row.risk_level === "MEDIUM" ? "bg-warn-50 text-warn-700" : "bg-profit-50 text-profit-700"}`}>
                         {row.risk_level}

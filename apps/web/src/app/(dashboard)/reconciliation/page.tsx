@@ -46,7 +46,7 @@ export default function ReconciliationPage() {
         title="Fee & Bank Settlement Reconciliation"
         description="Expected marketplace fees vs settlement-charged fees, refund deductions, TCS/TDS cash-flow lines, and overdue payouts."
         actions={
-          <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+          <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
             <Download className="h-3.5 w-3.5" /> Export Claim Pack CSV
           </a>
         }
@@ -108,12 +108,12 @@ export default function ReconciliationPage() {
                   </td>
                   <td className="px-2 py-2.5">{formatChannel(r.channel)}</td>
                   <td className="px-2 py-2.5"><ReconBadge status={r.status} /></td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(r.expected_fee)}</td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(r.charged_fee)}</td>
-                  <td className={`px-2 py-2.5 text-right font-mono font-semibold ${r.fee_variance > 0 ? "text-loss-700" : r.fee_variance < 0 ? "text-brand-700" : "text-slate-500"}`}>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.expected_fee)}</td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.charged_fee)}</td>
+                  <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${r.fee_variance > 0 ? "text-loss-700" : r.fee_variance < 0 ? "text-brand-700" : "text-slate-500"}`}>
                     {formatINR(r.fee_variance)}
                   </td>
-                  <td className="px-2 py-2.5 text-right font-mono">{formatINR(r.actual_payout)}</td>
+                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.actual_payout)}</td>
                   <td className="py-2.5 pl-2 font-mono text-[10px] text-slate-500">{r.utr_reference || "—"}</td>
                 </tr>
               ))}
