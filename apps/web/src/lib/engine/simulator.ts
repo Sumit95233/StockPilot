@@ -43,10 +43,10 @@ export function runWhatIfScenario(snap: AnalyticsSnapshot, input: ScenarioInput)
   const rtoSavings = r2(s.rto_cod_impact * rtoRatio);
 
   // 4. Fee overcharge recovery via Dispute Claim Pack
-  const feeRecovery = r2((r.total_overcharge_inr * input.recoverFeeOverchargesPct) / 100);
+  const feeRecovery = r2(((r?.total_overcharge_inr ?? 0) * input.recoverFeeOverchargesPct) / 100);
 
   // 5. Ad spend lever + auto-pause negative-CM3 SKUs
-  const negSkus = snap.sku_profitability.filter((x) => x.cm3 !== null && x.cm3 < 0 && x.ad_spend > 0);
+  const negSkus = (snap.sku_profitability ?? []).filter((x) => x.cm3 !== null && x.cm3 < 0 && x.ad_spend > 0);
   const pausedSpend = input.pauseNegativeCm3Skus ? r2(negSkus.reduce((a, b) => a + b.ad_spend, 0)) : 0;
   const remainingAdBase = Math.max(0, s.ad_spend - pausedSpend);
   const simAdSpend = r2(Math.max(0, remainingAdBase * (1 + input.adSpendDeltaPct / 100)));
