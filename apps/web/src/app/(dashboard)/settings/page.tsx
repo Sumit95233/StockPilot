@@ -45,35 +45,35 @@ export default function SettingsPage() {
       <SectionCard title="Calculation & Alert Thresholds" subtitle={`Workspace ID: ${cfg.workspace_id}`}>
         <form onSubmit={save} className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-slate-700">Workspace Name</label>
-            <input value={cfg.name} onChange={(e) => setCfg({ ...cfg, name: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="setting-ws-name" className="mb-1 block text-xs font-medium text-slate-700">Workspace Name</label>
+            <input id="setting-ws-name" value={cfg.name} onChange={(e) => setCfg({ ...cfg, name: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">GST Tax Basis</label>
-            <select value={cfg.tax_basis} onChange={(e) => setCfg({ ...cfg, tax_basis: e.target.value as WorkspaceConfig["tax_basis"] })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <label htmlFor="setting-tax-basis" className="mb-1 block text-xs font-medium text-slate-700">GST Tax Basis</label>
+            <select id="setting-tax-basis" value={cfg.tax_basis} onChange={(e) => setCfg({ ...cfg, tax_basis: e.target.value as WorkspaceConfig["tax_basis"] })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
               <option value="gst_exclusive">GST-Exclusive (Recommended)</option>
               <option value="gst_inclusive">GST-Inclusive</option>
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Settlement SLA (Days)</label>
-            <input type="number" min={1} value={cfg.settlement_sla_days} onChange={(e) => setCfg({ ...cfg, settlement_sla_days: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-400">Default 14 days — payout delayed past this gets flagged as Pending SLA.</p>
+            <label htmlFor="setting-sla-days" className="mb-1 block text-xs font-medium text-slate-700">Settlement SLA (Days)</label>
+            <input id="setting-sla-days" type="number" min={1} value={cfg.settlement_sla_days} onChange={(e) => setCfg({ ...cfg, settlement_sla_days: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-600">Default 14 days — payout delayed past this gets flagged as Pending SLA.</p>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Fee Variance Tolerance (₹)</label>
-            <input type="number" step="0.5" min={0} value={cfg.fee_tolerance_inr} onChange={(e) => setCfg({ ...cfg, fee_tolerance_inr: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-400">Small ₹2 rounding difference is ignored automatically.</p>
+            <label htmlFor="setting-fee-tol-inr" className="mb-1 block text-xs font-medium text-slate-700">Fee Variance Tolerance (₹)</label>
+            <input id="setting-fee-tol-inr" type="number" step="0.5" min={0} value={cfg.fee_tolerance_inr} onChange={(e) => setCfg({ ...cfg, fee_tolerance_inr: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-600">Small ₹2 rounding difference is ignored automatically.</p>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Fee Variance Tolerance (%)</label>
-            <input type="number" step="0.1" min={0} value={cfg.fee_tolerance_pct} onChange={(e) => setCfg({ ...cfg, fee_tolerance_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="setting-fee-tol-pct" className="mb-1 block text-xs font-medium text-slate-700">Fee Variance Tolerance (%)</label>
+            <input id="setting-fee-tol-pct" type="number" step="0.1" min={0} value={cfg.fee_tolerance_pct} onChange={(e) => setCfg({ ...cfg, fee_tolerance_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">RTO Spike Alert (%)</label>
-            <input type="number" step="1" min={0} value={cfg.rto_alert_pct} onChange={(e) => setCfg({ ...cfg, rto_alert_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-400">Alert fires whenever a channel crosses this RTO % (20% recommended).</p>
+            <label htmlFor="setting-rto-pct" className="mb-1 block text-xs font-medium text-slate-700">RTO Spike Alert (%)</label>
+            <input id="setting-rto-pct" type="number" step="1" min={0} value={cfg.rto_alert_pct} onChange={(e) => setCfg({ ...cfg, rto_alert_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-600">Alert fires whenever a channel crosses this RTO % (20% recommended).</p>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Refund Spike Alert (%)</label>
-            <input type="number" step="1" min={0} value={cfg.refund_alert_pct} onChange={(e) => setCfg({ ...cfg, refund_alert_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-400">Alert fires when customer return refunds exceed this % (15% recommended).</p>
+            <label htmlFor="setting-refund-pct" className="mb-1 block text-xs font-medium text-slate-700">Refund Spike Alert (%)</label>
+            <input id="setting-refund-pct" type="number" step="1" min={0} value={cfg.refund_alert_pct} onChange={(e) => setCfg({ ...cfg, refund_alert_pct: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /><p className="mt-1 text-[10px] text-slate-600">Alert fires when customer return refunds exceed this % (15% recommended).</p>
           </div>
           <div className="flex items-center gap-3 sm:col-span-2">
             <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">

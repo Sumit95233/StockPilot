@@ -146,14 +146,14 @@ export default function UploadsPage() {
           <form onSubmit={handleUpload} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Template Type</label>
-                <select value={templateType} onChange={(e) => setTemplateType(e.target.value as TemplateType)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                <label htmlFor="upload-template-type" className="mb-1.5 block text-xs font-medium text-slate-700">Template Type</label>
+                <select id="upload-template-type" value={templateType} onChange={(e) => setTemplateType(e.target.value as TemplateType)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
                   {TEMPLATES.map((t) => <option key={t.type} value={t.type}>{t.label} ({t.type}_template.csv)</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Source Format Mapping</label>
-                <select value={sourceFormat} onChange={(e) => setSourceFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                <label htmlFor="upload-source-format" className="mb-1.5 block text-xs font-medium text-slate-700">Source Format Mapping</label>
+                <select id="upload-source-format" value={sourceFormat} onChange={(e) => setSourceFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
                   <option value="auto">Auto-detect headers (Recommended)</option>
                   <option value="canonical">StockPilot Canonical Template</option>
                   <option value="amazon">Amazon India Seller Central</option>
@@ -174,6 +174,8 @@ export default function UploadsPage() {
               <UploadCloud className="mx-auto h-6 w-6 text-slate-400" />
               <p className="mt-2 text-xs text-slate-600">{file ? <strong>{file.name}</strong> : "Drag & drop your CSV or Excel (.xlsx) file here, or browse below"}</p>
               <input
+                id="upload-file-input"
+                aria-label="Choose CSV or Excel (.xlsx) file to upload"
                 type="file"
                 accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 onChange={(e) => { void selectFile(e.target.files?.[0] ?? null); }}
@@ -277,7 +279,7 @@ export default function UploadsPage() {
                             <Download className="h-3 w-3" /> CSV
                           </a>
                         </div>
-                      ) : <span className="text-[10px] text-slate-400">Clean</span>}
+                      ) : <span className="text-[10px] text-slate-600">Clean</span>}
                     </td>
                   </tr>
                   {expandedId === u.upload_id && (
