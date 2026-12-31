@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import type { InventoryItem } from "@/types/stockpilot";
 import { formatINR } from "@/lib/format";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
@@ -21,12 +22,41 @@ export default function InventoryPage() {
   useEffect(() => { fetch("/api/analytics/inventory").then((r) => r.json()).then(setData); }, []);
   if (!data) return <LoadingState />;
 
+  function downloadReorderPo() {
+    if (!data) return;
+    const rows = data.items.filter((i) => (i.suggested_order_qty ?? 0) > 0);
+    const header = "sku,product_name,outlet,on_hand_qty,days_of_cover,reorder_point_qty,suggested_order_qty,unit_cogs_inr,estimated_po_inr";
+    const lines = rows.map((r) => [
+      r.sku,
+      `"${r.product_name.replace(/"/g, '""')}"`,
+      `"${r.outlet.replace(/"/g, '""')}"`,
+      r.on_hand_qty,
+      r.days_of_cover.toFixed(1),
+      r.reorder_point_qty ?? 0,
+      r.suggested_order_qty ?? 0,
+      (r.suggested_order_qty && r.estimated_po_value_inr ? r.estimated_po_value_inr / r.suggested_order_qty : 0).toFixed(2),
+      (r.estimated_po_value_inr ?? 0).toFixed(2),
+    ].join(","));
+    const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "stockpilot_supplier_reorder_po.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Area 3 • Inventory Analytics (Post-MVP SME Preview)"
         title="Multi-Outlet Stock Health & Reorder Plan"
         description="Kitna stock available hai, kaunsa slow-moving hai, aur kaunse outlets mein kitne units turant reorder karne hain (7d lead + 5d safety stock, 30d target cover)."
+        actions={
+          <button onClick={downloadReorderPo} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+            <Download className="h-3.5 w-3.5" /> Export Reorder PO (CSV)
+          </button>
+        }
       />
 
       <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-xs text-brand-900">

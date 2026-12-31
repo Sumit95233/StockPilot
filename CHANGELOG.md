@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 7 — Excel .xlsx Uploads, Cash-Recovery Disputes, Health Score & WhatsApp Ops)
+- **Direct Excel (`.xlsx`) uploads** in web UI via lightweight `read-excel-file/node` (`apps/web/src/lib/engine/excel.ts`) — safely replaces heavy/vulnerable `exceljs`, converts Sheet 1 to canonical RFC-4180 CSV, and archives the **original `.xlsx` binary** in private Vercel Blob (`blob.ts` updated for `string | Buffer`).
+- **1-Click Marketplace Dispute / Claim Ticket Generator** (`disputes.ts`) embedded directly in `/reconciliation` for `OVERCHARGED`, `REFUND_MISMATCH`, `PENDING_SETTLEMENT`, and `ORPHAN_SETTLEMENT` rows with exact `order_id`, `settlement_id`, `utr_reference`, and ₹ claim copy-to-clipboard modal.
+- **Business Profitability Health Score (0–100, Grade A–D)** (`health-score.ts`) on `/overview` with transparent 4-factor breakdown (`CM3 Margin`, `RTO Control`, `Fee Cleanliness`, `COGS Coverage` powered by `sku_profitability` in `/api/analytics/overview`).
+- **5-Step Guided Onboarding Checklist** on empty workspaces (`/overview`) with progress bar, blank/sample template downloads, and 1-click sample demo loader.
+- **Multi-turn `Ask StockPilot` Q&A** on `/insights` with 4 new Hinglish/English intents (`best/winner SKU`, `channel comparison`, `break-even ROAS`, `GST/TCS/TDS cash-flow`), conversation history thread, and **1-Click Copy WhatsApp Brief** (`digest.ts`, plus `/api/reports/export?type=whatsapp`).
+- **Supplier Reorder PO CSV Export** on `/inventory` and live channel/date **`FilterBar`** on `/reports`.
+- **2-step inline Clear Workspace confirmation** on `/uploads` to prevent accidental live data wipes.
+- Added 6 new unit/contract tests in `apps/web/src/lib/engine/tests/wave7.test.mjs` (**14/14** web tests, **31/31** Python tests).
+
 ### Added (Wave 6 — Live Production Cloud Launch: Neon Postgres, Private Blob & Multi-Tenant Auth)
 - Provisioned and migrated live **Neon PostgreSQL** (`0001_init_zones.sql`, `0002_rls_and_indexes.sql`, `0003_auth_and_state_cache.sql`, `001_demo_workspace.sql` via `scripts/migrate_neon.mjs`; 20 tables across 5 schemas).
 - Provisioned private **Vercel Blob** store (`bom1` Mumbai) for raw CSV uploads and validation error reports (`apps/web/src/lib/storage/blob.ts`).

@@ -23,6 +23,7 @@ export default function UploadsPage() {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const load = () => fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads));
   useEffect(() => { load(); }, []);
@@ -30,6 +31,10 @@ export default function UploadsPage() {
   async function selectFile(f: File | null) {
     setFile(f);
     if (!f) { setPreviewLines([]); return; }
+    if (/\.xlsx$/i.test(f.name)) {
+      setPreviewLines([`Excel workbook selected (${(f.size / 1024).toFixed(1)} KB) — Sheet 1 will be parsed server-side and original .xlsx archived in private Blob.`]);
+      return;
+    }
     const txt = await f.slice(0, 4096).text();
     setPreviewLines(txt.split(/\r?\n/).filter(Boolean).slice(0, 4));
   }
@@ -51,7 +56,7 @@ export default function UploadsPage() {
       } else if (d.duplicate_file) {
         setFeedback(`Duplicate file checksum detected (${d.batch.filename}) — skipped safely to prevent double-counting.`);
       } else {
-        setFeedback(`Processed ${d.batch.filename} (format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
+        setFeedback(`Processed ${d.batch.filename} (${String(d.source_kind ?? "csv").toUpperCase()} • format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
       }
       setFile(null);
       setPreviewLines([]);
@@ -79,21 +84,32 @@ export default function UploadsPage() {
       <PageHeader
         eyebrow="Step 2 & 3 • Data Collection & Cleaning"
         title="Upload Center & Error Reports"
-        description="Auto-detects Amazon, Flipkart, Myntra, Shopify, Excel/Billing or canonical StockPilot templates. Zero silent data loss."
+        description="Upload CSV or Excel (.xlsx) directly. Auto-detects Amazon, Flipkart, Myntra, Shopify, Tally/Vyapar headers with zero silent data loss."
         actions={
           <>
             <button onClick={() => triggerWorkspace("load_demo")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <Sparkles className="h-3.5 w-3.5" /> Reload Demo Data
             </button>
-            <button onClick={() => triggerWorkspace("reset_empty")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg border border-loss-600/30 bg-white px-3 py-1.5 text-xs font-medium text-loss-700 hover:bg-loss-50">
-              <RotateCcw className="h-3.5 w-3.5" /> Clear Workspace
-            </button>
+            {confirmClear ? (
+              <div className="inline-flex items-center gap-1.5">
+                <button onClick={() => { setConfirmClear(false); void triggerWorkspace("reset_empty"); }} disabled={busy} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-loss-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-loss-700">
+                  Confirm Clear
+                </button>
+                <button onClick={() => setConfirmClear(false)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => setConfirmClear(true)} disabled={busy} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-loss-600/30 bg-white px-3 py-1.5 text-xs font-medium text-loss-700 hover:bg-loss-50">
+                <RotateCcw className="h-3.5 w-3.5" /> Clear Workspace
+              </button>
+            )}
           </>
         }
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <SectionCard className="lg:col-span-3" title="Upload Standard or Marketplace CSV" subtitle="Drag & drop • Max 25 MB • UTF-8 / BOM safe • SHA-256 dedupe">
+        <SectionCard className="lg:col-span-3" title="Upload Standard or Marketplace CSV / Excel (.xlsx)" subtitle="Drag & drop • Max 25 MB • Direct .xlsx + UTF-8/BOM CSV • SHA-256 dedupe">
           <form onSubmit={handleUpload} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -123,10 +139,10 @@ export default function UploadsPage() {
               className={`rounded-xl border-2 border-dashed p-5 text-center transition ${dragging ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-slate-50"}`}
             >
               <UploadCloud className="mx-auto h-6 w-6 text-slate-400" />
-              <p className="mt-2 text-xs text-slate-600">{file ? <strong>{file.name}</strong> : "Drag & drop your CSV file here, or browse below"}</p>
+              <p className="mt-2 text-xs text-slate-600">{file ? <strong>{file.name}</strong> : "Drag & drop your CSV or Excel (.xlsx) file here, or browse below"}</p>
               <input
                 type="file"
-                accept=".csv,text/csv"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 onChange={(e) => { void selectFile(e.target.files?.[0] ?? null); }}
                 className="mx-auto mt-3 block max-w-xs text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
               />
@@ -142,7 +158,7 @@ export default function UploadsPage() {
             {feedback && <div className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-900">{feedback}</div>}
             <button type="submit" disabled={!file || busy} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
               <UploadCloud className="h-4 w-4" />
-              {busy ? "Validating & Processing..." : "Validate & Import CSV"}
+              {busy ? "Validating & Processing..." : "Validate & Import File"}
             </button>
           </form>
         </SectionCard>

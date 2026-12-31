@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Download, Search } from "lucide-react";
+import { Check, Copy, Download, Mail, Search, X } from "lucide-react";
 import type { ReconStatus, ReconciliationRow, ReconciliationSummary } from "@/types/stockpilot";
+import { buildDisputeTicket } from "@/lib/engine/disputes";
 import { formatChannel, formatINR } from "@/lib/format";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { ReconStatusChart } from "@/components/charts/BreakdownCharts";
@@ -20,11 +21,22 @@ const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
 
 export default function ReconciliationPage() {
   const [data, setData] = useState<{ available_channels: string[]; summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
+  const [workspaceName, setWorkspaceName] = useState("StockPilot Merchant");
   const [tab, setTab] = useState<"ALL" | ReconStatus>("ALL");
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [search, setSearch] = useState("");
+  const [ticketRow, setTicketRow] = useState<ReconciliationRow | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => { fetch(`/api/reconciliation${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
+  useEffect(() => {
+    fetch(`/api/reconciliation${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData);
+  }, [filter]);
+
+  useEffect(() => {
+    fetch("/api/workspaces").then((r) => r.json()).then((d) => {
+      if (d?.config?.name) setWorkspaceName(String(d.config.name));
+    }).catch(() => undefined);
+  }, []);
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -36,6 +48,15 @@ export default function ReconciliationPage() {
     });
   }, [data, tab, search]);
 
+  const activeTicket = useMemo(() => (ticketRow ? buildDisputeTicket(ticketRow, workspaceName) : null), [ticketRow, workspaceName]);
+
+  async function copyTicket() {
+    if (!activeTicket) return;
+    await navigator.clipboard.writeText(`Subject: ${activeTicket.subject}\n\n${activeTicket.body}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
   if (!data) return <LoadingState />;
   const s = data.summary;
 
@@ -44,9 +65,9 @@ export default function ReconciliationPage() {
       <PageHeader
         eyebrow="Area 4 • Transaction & Reconciliation"
         title="Fee & Bank Settlement Reconciliation"
-        description="Expected marketplace fees vs settlement-charged fees, refund deductions, TCS/TDS cash-flow lines, and overdue payouts."
+        description="Expected marketplace fees vs settlement-charged fees, refund deductions, TCS/TDS cash-flow lines, and 1-click seller claim tickets."
         actions={
-          <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+          <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
             <Download className="h-3.5 w-3.5" /> Export Claim Pack CSV
           </a>
         }
@@ -96,31 +117,85 @@ export default function ReconciliationPage() {
                 <th className="px-2 py-2 text-right">Charged</th>
                 <th className="px-2 py-2 text-right">Variance</th>
                 <th className="px-2 py-2 text-right">Actual Payout</th>
-                <th className="py-2 pl-2">UTR Ref</th>
+                <th className="px-2 py-2">UTR Ref</th>
+                <th className="py-2 pl-2 text-right">Dispute</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
-              {filtered.map((r) => (
-                <tr key={`${r.order_id}-${r.settlement_id ?? "pending"}`} className="hover:bg-slate-50">
-                  <td className="py-2.5 pr-3">
-                    <div className="font-mono text-[11px] font-semibold text-slate-900">{r.order_id}</div>
-                    <div className="text-[10px] text-slate-500">{r.settlement_id ?? "Unsettled"} • {r.match_level}</div>
-                  </td>
-                  <td className="px-2 py-2.5">{formatChannel(r.channel)}</td>
-                  <td className="px-2 py-2.5"><ReconBadge status={r.status} /></td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.expected_fee)}</td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.charged_fee)}</td>
-                  <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${r.fee_variance > 0 ? "text-loss-700" : r.fee_variance < 0 ? "text-brand-700" : "text-slate-500"}`}>
-                    {formatINR(r.fee_variance)}
-                  </td>
-                  <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.actual_payout)}</td>
-                  <td className="py-2.5 pl-2 font-mono text-[10px] text-slate-500">{r.utr_reference || "—"}</td>
-                </tr>
-              ))}
+              {filtered.map((r) => {
+                const actionable = r.status === "OVERCHARGED" || r.status === "REFUND_MISMATCH" || r.status === "PENDING_SETTLEMENT" || r.status === "ORPHAN_SETTLEMENT";
+                return (
+                  <tr key={`${r.order_id}-${r.settlement_id ?? "pending"}`} className="hover:bg-slate-50">
+                    <td className="py-2.5 pr-3">
+                      <div className="font-mono text-[11px] font-semibold text-slate-900">{r.order_id}</div>
+                      <div className="text-[10px] text-slate-500">{r.settlement_id ?? "Unsettled"} • {r.match_level}</div>
+                    </td>
+                    <td className="px-2 py-2.5 whitespace-nowrap">{formatChannel(r.channel)}</td>
+                    <td className="px-2 py-2.5"><ReconBadge status={r.status} /></td>
+                    <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.expected_fee)}</td>
+                    <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.charged_fee)}</td>
+                    <td className={`px-2 py-2.5 whitespace-nowrap text-right font-mono font-semibold ${r.fee_variance > 0 ? "text-loss-700" : r.fee_variance < 0 ? "text-brand-700" : "text-slate-500"}`}>
+                      {formatINR(r.fee_variance)}
+                    </td>
+                    <td className="px-2 py-2.5 whitespace-nowrap text-right font-mono">{formatINR(r.actual_payout)}</td>
+                    <td className="px-2 py-2.5 whitespace-nowrap font-mono text-[10px] text-slate-500">{r.utr_reference || "—"}</td>
+                    <td className="py-2.5 pl-2 text-right">
+                      {actionable ? (
+                        <button
+                          type="button"
+                          onClick={() => { setCopied(false); setTicketRow(r); }}
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-brand-200 bg-brand-50 px-2 py-1 text-[10px] font-semibold text-brand-700 hover:bg-brand-100"
+                        >
+                          <Mail className="h-3 w-3" /> Claim Ticket
+                        </button>
+                      ) : (
+                        <span className="text-[10px] text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </SectionCard>
+
+      {ticketRow && activeTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setTicketRow(null)}>
+          <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-600">{activeTicket.ticket_type.replace(/_/g, " ")}</p>
+                <h3 className="text-sm font-semibold text-slate-900">Seller Support Dispute Ticket</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Ready to paste into {formatChannel(ticketRow.channel)} Partner Support</p>
+              </div>
+              <button onClick={() => setTicketRow(null)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close ticket modal">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3 p-5">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                <span className="font-semibold text-slate-500">Subject: </span>
+                <span className="font-medium text-slate-900">{activeTicket.subject}</span>
+              </div>
+              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-[11px] leading-relaxed text-slate-200">{activeTicket.body}</pre>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] text-slate-500">
+                  {activeTicket.claim_amount_inr > 0 ? `Recoverable claim: ${formatINR(activeTicket.claim_amount_inr)}` : "Accounting reference request"}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyTicket}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied!" : "Copy Ticket Text"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

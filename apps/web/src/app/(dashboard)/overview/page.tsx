@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Download } from "lucide-react";
-import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary } from "@/types/stockpilot";
+import { ArrowRight, CheckCircle2, Circle, Download, Sparkles } from "lucide-react";
+import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary, TemplateType, UploadBatch } from "@/types/stockpilot";
+import { computeBusinessHealthScore } from "@/lib/engine/health-score";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart, TrendAreaChart, WaterfallChart } from "@/components/charts/AnalyticsCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
-import { EmptyState, KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
+import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface OverviewData {
   available_channels: string[];
@@ -15,6 +16,7 @@ interface OverviewData {
   period_end: string;
   metric_version: string;
   summary: AnalyticsSnapshot["summary"];
+  sku_profitability: AnalyticsSnapshot["sku_profitability"];
   daily_trend: DailyTrendRow[];
   channel_profitability: ChannelProfitabilityRow[];
   top_leakage: LeakageException[];
@@ -22,29 +24,125 @@ interface OverviewData {
   reconciliation_summary: ReconciliationSummary;
 }
 
+const SETUP_STEPS: { type: TemplateType; title: string; hint: string }[] = [
+  { type: "sku_costs", title: "1. SKU Costs & Packaging", hint: "COGS, GST %, HSN, effective dates" },
+  { type: "orders", title: "2. Orders Export", hint: "Amazon, Flipkart, Myntra, Shopify or Excel" },
+  { type: "returns", title: "3. Returns & RTO", hint: "Refunds, reverse shipping, stock condition" },
+  { type: "settlements", title: "4. Payout Settlements", hint: "Fees charged, TCS/TDS, bank UTR refs" },
+  { type: "ad_spend", title: "5. Ad Spend", hint: "Marketplace & Meta/Google campaign spend" },
+];
+
 export default function OverviewPage() {
   const [data, setData] = useState<OverviewData | null>(null);
+  const [uploads, setUploads] = useState<UploadBatch[]>([]);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  const [loadingDemo, setLoadingDemo] = useState(false);
+
+  const loadAll = (f: FilterState) => {
+    fetch(`/api/analytics/overview${buildFilterQuery(f)}`).then((r) => r.json()).then(setData);
+  };
 
   useEffect(() => {
-    fetch(`/api/analytics/overview${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData);
+    loadAll(filter);
+    fetch("/api/uploads").then((r) => r.json()).then((d) => setUploads(d.uploads ?? [])).catch(() => undefined);
   }, [filter]);
+
+  const health = useMemo(() => {
+    if (!data || data.summary.total_orders === 0) return null;
+    return computeBusinessHealthScore({
+      metric_version: data.metric_version,
+      computed_at: "",
+      period_start: data.period_start,
+      period_end: data.period_end,
+      summary: data.summary,
+      sku_profitability: data.sku_profitability ?? [],
+      channel_profitability: data.channel_profitability,
+      daily_trend: data.daily_trend,
+      reconciliation_summary: data.reconciliation_summary,
+      reconciliation_rows: [],
+      leakage_exceptions: data.top_leakage,
+      cac_metrics: data.cac_metrics,
+    });
+  }, [data]);
+
+  async function loadDemoPack() {
+    setLoadingDemo(true);
+    try {
+      const res = await fetch("/api/workspaces", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "load_demo" }),
+      });
+      if (res.ok) window.location.reload();
+    } finally {
+      setLoadingDemo(false);
+    }
+  }
 
   if (!data) return <LoadingState />;
   const s = data.summary;
 
   if (s.total_orders === 0) {
+    const done = new Set(uploads.filter((u) => u.valid_rows > 0).map((u) => u.template_type));
+    const pct = Math.round((done.size / SETUP_STEPS.length) * 100);
     return (
-      <>
-        <PageHeader eyebrow="Executive Snapshot" title="Profitability Overview" description="Upload your 5 standard CSV templates to compute Net sales, CM1/CM2/CM3, RTO/COD impact, and fee reconciliation." />
-        <EmptyState
-          title="No business data uploaded yet"
-          body="Head to the Upload Center to upload Orders, Returns, Settlements, Ad Spend, and SKU Costs — or reload the synthetic Indian D2C demo dataset."
-          action={<Link href="/uploads" className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-medium text-white hover:bg-brand-700">Open Upload Center</Link>}
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Workspace Onboarding"
+          title="Set Up Your Profitability Engine"
+          description="Upload CSV or Excel (.xlsx) files for the 5 canonical datasets to unlock exact CM1/CM2/CM3, RTO impact, and fee reconciliation."
+          actions={
+            <>
+              <button onClick={loadDemoPack} disabled={loadingDemo} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                <Sparkles className="h-3.5 w-3.5" /> {loadingDemo ? "Loading Demo..." : "Try with Sample Data"}
+              </button>
+              <Link href="/uploads" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
+                Open Upload Center <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </>
+          }
         />
-      </>
+
+        <SectionCard
+          title={`5-Step Setup Checklist (${done.size}/${SETUP_STEPS.length} loaded)`}
+          subtitle="Upload in any order — StockPilot recomputes Analytics automatically after every file"
+        >
+          <div className="mb-4 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="divide-y divide-slate-100">
+            {SETUP_STEPS.map((step) => {
+              const completed = done.has(step.type);
+              return (
+                <div key={step.type} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-start gap-2.5">
+                    {completed ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-profit-600" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />}
+                    <div>
+                      <div className="text-xs font-semibold text-slate-900">{step.title}</div>
+                      <div className="text-[11px] text-slate-500">{step.hint}</div>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <a href={`/templates/${step.type}_template.csv`} download className="rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50">Blank CSV</a>
+                    <a href={`/templates/sample_${step.type}.csv`} download className="rounded bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200">Sample</a>
+                    <Link href="/uploads" className="rounded bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100">Upload</Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      </div>
     );
   }
+
+  const gradeCls = health?.grade === "A"
+    ? "bg-profit-600 text-white"
+    : health?.grade === "B"
+      ? "bg-brand-600 text-white"
+      : health?.grade === "C"
+        ? "bg-warn-600 text-white"
+        : "bg-loss-600 text-white";
 
   return (
     <div className="space-y-6">
@@ -54,10 +152,10 @@ export default function OverviewPage() {
         description="Unified contribution margin waterfall, channel economics, settlement gaps, and highest-impact leakage priorities."
         actions={
           <>
-            <a href={`/api/reports/export?type=executive${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <a href={`/api/reports/export?type=executive${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <Download className="h-3.5 w-3.5" /> Export Summary CSV
             </a>
-            <Link href="/leakage" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+            <Link href="/leakage" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
               Inspect Leakage <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </>
@@ -65,6 +163,41 @@ export default function OverviewPage() {
       />
 
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+
+      {health && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-mono ${gradeCls}`}>
+                <span className="text-lg font-bold leading-none">{health.score}</span>
+                <span className="text-[9px] font-semibold uppercase opacity-90">Grade {health.grade}</span>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-900">Business Profitability Health Score</div>
+                <p className="text-xs text-slate-500">{health.headline}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[54%]">
+              {health.factors.map((f) => {
+                const barCls = f.tone === "profit" ? "bg-profit-600" : f.tone === "warn" ? "bg-warn-600" : "bg-loss-600";
+                const pct = Math.round((f.score / f.max) * 100);
+                return (
+                  <div key={f.label} className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span className="font-medium text-slate-600">{f.label}</span>
+                      <span className="font-mono font-semibold text-slate-900">{f.score}/{f.max}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
+                    </div>
+                    <div className="truncate text-[10px] text-slate-400">{f.detail}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`AOV ${formatINR(s.aov)} • ${s.shipped_orders} shipped`} tone="brand" badge="Area 1" />
