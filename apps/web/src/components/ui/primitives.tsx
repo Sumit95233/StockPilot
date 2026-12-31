@@ -156,3 +156,29 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
     </div>
   );
 }
+
+export function ErrorState({
+  title = "Could not load data",
+  body = "Please check your internet connection and try again.",
+  onRetry,
+}: {
+  title?: string;
+  body?: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div role="alert" className="flex flex-col items-center justify-center rounded-xl border border-loss-200 bg-loss-50/70 px-6 py-12 text-center">
+      <h3 className="text-sm font-semibold text-loss-900">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-loss-800">{body}</p>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-4 inline-flex items-center rounded-lg bg-red-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
+        >
+          Retry
+        </button>
+      )}
+    </div>
+  );
+}
