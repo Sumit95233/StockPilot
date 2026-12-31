@@ -55,6 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [workspaceName, setWorkspaceName] = useState("Kaveri Craft D2C (Demo)");
   const [isDemo, setIsDemo] = useState(true);
   const [alertCount, setAlertCount] = useState<number>(0);
+  const [activeRole, setActiveRole] = useState<string>("owner");
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -70,6 +71,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     fetch("/api/alerts")
       .then((r) => r.json())
       .then((d) => setAlertCount(d.unacknowledged_count ?? 0))
+      .catch(() => undefined);
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) => { if (d.role) setActiveRole(String(d.role)); })
       .catch(() => undefined);
   }, [pathname]);
 
@@ -162,17 +167,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-canvas">
-      <aside className="hidden w-64 shrink-0 lg:fixed lg:inset-y-0 lg:block">{navContent}</aside>
+      <aside className="hidden w-64 shrink-0 print:hidden lg:fixed lg:inset-y-0 lg:block">{navContent}</aside>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex print:hidden lg:hidden">
           <div className="fixed inset-0 bg-slate-950/50" onClick={() => setOpen(false)} />
           <aside className="relative w-64 max-w-[80vw]">{navContent}</aside>
         </div>
       )}
 
-      <div className="flex flex-1 flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+      <div className="flex flex-1 flex-col print:pl-0 lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur print:hidden sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setOpen(true)}
@@ -188,6 +193,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Demo Data
                 </span>
               )}
+              <Link href="/login" title="Switch workspace role" className="hidden rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-brand-50 hover:text-brand-700 sm:inline-flex">
+                {activeRole}
+              </Link>
             </div>
           </div>
 
@@ -211,7 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 print:max-w-none print:p-0 sm:px-6">{children}</main>
       </div>
     </div>
   );
