@@ -27,7 +27,7 @@ paths:
       summary: List upload batches with counts and validation issues
       responses: { "200": { description: Upload history } }
     post:
-      summary: Upload canonical or marketplace CSV with SHA-256 dedupe and auto-mapping
+      summary: Upload canonical or marketplace CSV / Excel (.xlsx) with SHA-256 dedupe and auto-mapping
       responses: { "200": { description: Processed batch summary } }
   /api/uploads/{id}/error-report:
     get:
@@ -87,7 +87,7 @@ paths:
       parameters:
         - name: type
           in: query
-          schema: { type: string, enum: [executive, sku, channel, claims, digest, backup] }
+          schema: { type: string, enum: [executive, sku, channel, claims, digest, whatsapp, backup] }
       responses: { "200": { description: Exported file } }
   /api/auth/status:
     get:

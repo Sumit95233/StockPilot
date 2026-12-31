@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
     period_start: snapshot.period_start,
     period_end: snapshot.period_end,
     summary: snapshot.summary,
+    sku_profitability: snapshot.sku_profitability,
     daily_trend: snapshot.daily_trend,
     channel_profitability: snapshot.channel_profitability,
     top_leakage: snapshot.leakage_exceptions.slice(0, 6),

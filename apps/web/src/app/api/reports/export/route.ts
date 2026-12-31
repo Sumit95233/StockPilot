@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestRole } from "@/lib/auth/guard";
+import { formatWhatsAppBrief } from "@/lib/engine/digest";
 import { getFilteredSnapshotAsync, parseSliceQuery } from "@/lib/engine/filter";
 import {
   exportChannelProfitabilityCsv,
@@ -45,6 +46,16 @@ export async function GET(req: NextRequest) {
         },
       },
     );
+  }
+
+  if (type === "whatsapp") {
+    return new NextResponse(formatWhatsAppBrief(snap, store.config.name) + "\n", {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": `attachment; filename="stockpilot_whatsapp_brief${suffix}_${snap.period_end}.txt"`,
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   if (type === "digest") {
