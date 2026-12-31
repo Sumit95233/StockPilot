@@ -166,7 +166,7 @@ export default function OverviewPage() {
 
       {health && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-3.5">
               <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-mono ${gradeCls}`}>
                 <span className="text-lg font-bold leading-none">{health.score}</span>
@@ -177,15 +177,15 @@ export default function OverviewPage() {
                 <p className="text-xs text-slate-500">{health.headline}</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[54%]">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4 xl:w-[56%]">
               {health.factors.map((f) => {
                 const barCls = f.tone === "profit" ? "bg-profit-600" : f.tone === "warn" ? "bg-warn-600" : "bg-loss-600";
                 const pct = Math.round((f.score / f.max) * 100);
                 return (
                   <div key={f.label} className="space-y-1">
                     <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-medium text-slate-600">{f.label}</span>
-                      <span className="font-mono font-semibold text-slate-900">{f.score}/{f.max}</span>
+                      <span className="truncate font-medium text-slate-600">{f.label}</span>
+                      <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-slate-900">{f.score}/{f.max}</span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                       <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />

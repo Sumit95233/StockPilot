@@ -206,7 +206,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-700 sm:inline-flex"
             >
               <UploadCloud className="h-3.5 w-3.5" />
-              Upload CSV
+              Upload Data
             </Link>
             <button
               onClick={handleRefresh}
