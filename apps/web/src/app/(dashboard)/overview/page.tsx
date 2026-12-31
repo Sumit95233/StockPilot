@@ -160,12 +160,12 @@ export default function OverviewPage() {
   }
 
   const gradeCls = health?.grade === "A"
-    ? "bg-profit-600 text-white"
+    ? "bg-emerald-700 text-white"
     : health?.grade === "B"
-      ? "bg-brand-600 text-white"
+      ? "bg-brand-700 text-white"
       : health?.grade === "C"
-        ? "bg-warn-600 text-white"
-        : "bg-loss-600 text-white";
+        ? "bg-amber-800 text-white"
+        : "bg-red-700 text-white";
 
   return (
     <div className="space-y-6">
@@ -196,7 +196,7 @@ export default function OverviewPage() {
       <div className={`rounded-2xl border p-5 shadow-card ${s.cm3 >= 0 ? "border-profit-200 bg-profit-50/40" : "border-loss-200 bg-loss-50/40"}`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
-            <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.cm3 >= 0 ? "bg-profit-600 text-white" : "bg-loss-600 text-white"}`}>
+            <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.cm3 >= 0 ? "bg-emerald-700 text-white" : "bg-red-700 text-white"}`}>
               {s.cm3 >= 0 ? t("Profitable Period", "Munafa Ho Raha Hai") : t("Needs Attention — Loss After Ads", "Dhyan Do — Ads Ke Baad Ghata")}
             </span>
             <h2 className="text-base font-bold text-slate-900 sm:text-lg">
@@ -251,7 +251,7 @@ export default function OverviewPage() {
             <div className="flex items-center gap-3.5">
               <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-mono ${gradeCls}`}>
                 <span className="text-lg font-bold leading-none">{health.score}</span>
-                <span className="text-[9px] font-semibold uppercase opacity-90">Grade {health.grade}</span>
+                <span className="text-[9px] font-semibold uppercase">Grade {health.grade}</span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">{t("Business Health Score", "Business Health Scorecard")}<HelpTip termKey="health_score" /></div>
@@ -271,7 +271,7 @@ export default function OverviewPage() {
                     <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                       <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
                     </div>
-                    <div className="truncate text-[10px] text-slate-400">{f.detail}</div>
+                    <div className="truncate text-[10px] text-slate-600">{f.detail}</div>
                   </div>
                 );
               })}

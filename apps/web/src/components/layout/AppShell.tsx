@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={toggleMode} title={isHinglish ? "Switch language to English" : "Switch to easy Hinglish explanations"} aria-label="Toggle English or Hinglish Easy Mode" className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${isHinglish ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+            <button type="button" onClick={toggleMode} title={isHinglish ? "Switch language to English" : "Switch to easy Hinglish explanations"} aria-label={isHinglish ? "Hinglish — switch to English" : "EN / Hi — switch to Hinglish Easy Mode"} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${isHinglish ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
               <Languages className="h-3.5 w-3.5" />
               <span>{isHinglish ? "Hinglish" : "EN / Hi"}</span>
             </button>
@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <HelpCircle className="h-4 w-4" />
           <span>{t("Help", "Madad")}</span>
         </Link>
-        <nav aria-label="Mobile quick navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur print:hidden lg:hidden">
+        <nav aria-label="Mobile quick navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur print:hidden lg:hidden">
           {MOBILE_TABS.map((tab) => {
             const active = pathname === tab.href || (pathname === "/" && tab.href === "/overview");
             const Icon = tab.icon;

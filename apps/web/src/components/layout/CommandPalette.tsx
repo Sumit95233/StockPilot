@@ -46,7 +46,7 @@ export function CommandPalette() {
       <button onClick={() => setOpen(true)} className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-500 transition hover:bg-slate-100 lg:inline-flex">
         <Search className="h-3.5 w-3.5" />
         <span>Search...</span>
-        <kbd className="rounded bg-white px-1 py-0.5 font-mono text-[10px] text-slate-400 ring-1 ring-slate-200">Ctrl K</kbd>
+        <kbd className="rounded bg-white px-1 py-0.5 font-mono text-[10px] text-slate-600 ring-1 ring-slate-200">Ctrl K</kbd>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/45 pt-24" onClick={() => setOpen(false)}>

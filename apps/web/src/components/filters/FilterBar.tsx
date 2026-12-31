@@ -92,7 +92,7 @@ export function FilterBar({
           onChange={(e) => onChange({ ...value, from: e.target.value })}
           className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
         />
-        <span className="text-xs text-slate-400">to</span>
+        <span className="text-xs text-slate-600">to</span>
         <input
           type="date"
           aria-label="To date"
