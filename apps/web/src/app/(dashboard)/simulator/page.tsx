@@ -1,0 +1,179 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { RotateCcw, Sparkles } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { AnalyticsSnapshot } from "@/types/stockpilot";
+import { runWhatIfScenario, type ScenarioInput } from "@/lib/engine/simulator";
+import { formatINR, formatPct } from "@/lib/format";
+import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+
+const DEFAULT_SCENARIO: ScenarioInput = {
+  adSpendDeltaPct: 0,
+  pauseNegativeCm3Skus: false,
+  rtoReductionPts: 0,
+  priceDeltaPct: 0,
+  cogsDeltaPct: 0,
+  recoverFeeOverchargesPct: 0,
+};
+
+const PRESETS: { label: string; desc: string; value: ScenarioInput }[] = [
+  {
+    label: "Stop Bleeding",
+    desc: "Pause neg-CM3 ads + recover 100% overcharges",
+    value: { adSpendDeltaPct: 0, pauseNegativeCm3Skus: true, rtoReductionPts: 0, priceDeltaPct: 0, cogsDeltaPct: 0, recoverFeeOverchargesPct: 100 },
+  },
+  {
+    label: "RTO Fix",
+    desc: "Cut RTO by 5 pts via COD OTP confirmation",
+    value: { adSpendDeltaPct: 0, pauseNegativeCm3Skus: true, rtoReductionPts: 5, priceDeltaPct: 0, cogsDeltaPct: 0, recoverFeeOverchargesPct: 100 },
+  },
+  {
+    label: "Full Turnaround",
+    desc: "Pause bleeds + 5pt RTO cut + 5% price + 5% COGS",
+    value: { adSpendDeltaPct: -10, pauseNegativeCm3Skus: true, rtoReductionPts: 5, priceDeltaPct: 5, cogsDeltaPct: -5, recoverFeeOverchargesPct: 100 },
+  },
+];
+
+export default function SimulatorPage() {
+  const [snap, setSnap] = useState<AnalyticsSnapshot | null>(null);
+  const [input, setInput] = useState<ScenarioInput>(PRESETS[0].value);
+
+  useEffect(() => {
+    fetch("/api/analytics/profitability")
+      .then((r) => r.json())
+      .then((d) => setSnap(d as AnalyticsSnapshot));
+  }, []);
+
+  const result = useMemo(() => (snap ? runWhatIfScenario(snap, input) : null), [snap, input]);
+
+  if (!snap || !result) return <LoadingState label="Loading live workspace economics..." />;
+
+  const chartData = [
+    { name: "Baseline CM3", value: result.baseline_cm3, color: result.baseline_cm3 >= 0 ? "#059669" : "#DC2626" },
+    { name: "Price Lift", value: result.simulated_price_gain, color: "#1D4ED8" },
+    { name: "COGS Saved", value: result.simulated_cogs_savings, color: "#0EA5E9" },
+    { name: "RTO Saved", value: result.simulated_rto_savings, color: "#D97706" },
+    { name: "Fees Back", value: result.simulated_fee_recovery, color: "#7C3AED" },
+    { name: "Simulated CM3", value: result.simulated_cm3, color: result.simulated_cm3 >= 0 ? "#059669" : "#DC2626" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Interactive Scenario Lab"
+        title="What-If Profit Simulator"
+        description="Stress-test ad cuts, RTO fixes, pricing adjustments, COGS negotiations, and marketplace fee claims directly on your live CM3 numbers."
+        actions={
+          <button
+            onClick={() => setInput(DEFAULT_SCENARIO)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Reset Baseline
+          </button>
+        }
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            onClick={() => setInput(p.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-left transition hover:border-brand-600 hover:bg-brand-50"
+          >
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+              <Sparkles className="h-3.5 w-3.5 text-brand-600" /> {p.label}
+            </div>
+            <div className="text-[11px] text-slate-500">{p.desc}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Baseline CM3" value={formatINR(result.baseline_cm3)} sublabel={formatPct(snap.summary.cm3_pct)} tone={result.baseline_cm3 >= 0 ? "profit" : "loss"} />
+        <KpiCard label="Simulated CM3" value={formatINR(result.simulated_cm3)} sublabel={`Projected ${formatPct(result.projected_margin_pct)} margin`} tone={result.simulated_cm3 >= 0 ? "profit" : "loss"} badge="Live" />
+        <KpiCard label="Profit Unlocked" value={`${result.profit_unlocked >= 0 ? "+" : ""}${formatINR(result.profit_unlocked)}`} sublabel="vs current period baseline" tone={result.profit_unlocked >= 0 ? "brand" : "loss"} />
+        <KpiCard label="Simulated Ad Spend" value={formatINR(result.simulated_ad_spend)} sublabel={`${result.paused_sku_count} bleeding SKU(s) paused`} tone="default" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        <SectionCard className="xl:col-span-2" title="Business Levers" subtitle="Move any slider to recompute CM3 instantly">
+          <div className="space-y-4 text-xs">
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div>
+                <div className="font-semibold text-slate-900">Auto-Pause Negative-CM3 Ads</div>
+                <div className="text-[10px] text-slate-500">Zero ad spend on SKUs losing money at CM3</div>
+              </div>
+              <input
+                type="checkbox"
+                checked={input.pauseNegativeCm3Skus}
+                onChange={(e) => setInput({ ...input, pauseNegativeCm3Skus: e.target.checked })}
+                className="h-4 w-4 accent-brand-600"
+              />
+            </label>
+
+            <div>
+              <div className="mb-1 flex justify-between font-medium"><span>Remaining Ad Spend Change</span><span className="font-mono">{input.adSpendDeltaPct > 0 ? "+" : ""}{input.adSpendDeltaPct}%</span></div>
+              <input type="range" min={-50} max={50} step={5} value={input.adSpendDeltaPct} onChange={(e) => setInput({ ...input, adSpendDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between font-medium"><span>RTO Rate Reduction</span><span className="font-mono">−{input.rtoReductionPts} pts</span></div>
+              <input type="range" min={0} max={15} step={1} value={input.rtoReductionPts} onChange={(e) => setInput({ ...input, rtoReductionPts: Number(e.target.value) })} className="w-full accent-brand-600" />
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between font-medium"><span>Selling Price Adjustment</span><span className="font-mono">{input.priceDeltaPct > 0 ? "+" : ""}{input.priceDeltaPct}%</span></div>
+              <input type="range" min={-10} max={20} step={1} value={input.priceDeltaPct} onChange={(e) => setInput({ ...input, priceDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between font-medium"><span>COGS Negotiation</span><span className="font-mono">{input.cogsDeltaPct > 0 ? "+" : ""}{input.cogsDeltaPct}%</span></div>
+              <input type="range" min={-20} max={10} step={1} value={input.cogsDeltaPct} onChange={(e) => setInput({ ...input, cogsDeltaPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between font-medium"><span>Recover Fee Overcharges</span><span className="font-mono">{input.recoverFeeOverchargesPct}%</span></div>
+              <input type="range" min={0} max={100} step={10} value={input.recoverFeeOverchargesPct} onChange={(e) => setInput({ ...input, recoverFeeOverchargesPct: Number(e.target.value) })} className="w-full accent-brand-600" />
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard className="xl:col-span-3" title="Baseline vs Simulated CM3 Impact Bridge" subtitle="Every lever computed strictly from real Analytics Zone baseline">
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 10, right: 12, left: 6, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#64748B" }} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} axisLine={false} tickLine={false} />
+                <ReferenceLine y={0} stroke="#94A3B8" />
+                <Tooltip formatter={(v: number) => [formatINR(v), "Impact"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+                <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                  {chartData.map((d) => <Cell key={d.name} fill={d.color} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          {result.paused_sku_codes.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 text-[11px]">
+              <span className="font-semibold text-slate-600">Paused bleeding SKUs:</span>
+              {result.paused_sku_codes.map((code) => (
+                <span key={code} className="rounded-md bg-loss-50 px-2 py-0.5 font-mono font-semibold text-loss-700">{code}</span>
+              ))}
+            </div>
+          )}
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
