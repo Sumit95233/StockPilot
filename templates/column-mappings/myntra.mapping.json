@@ -1,12 +1,54 @@
 {
   "platform": "myntra",
-  "display_name": "Myntra",
-  "status": "placeholder_pending_phase_2_sample_verification",
+  "display_name": "Myntra Partner Portal",
+  "status": "v1_draft_ready_for_pilot_verification",
   "templates": {
-    "orders": {},
-    "returns": {},
-    "settlements": {},
-    "ad_spend": {}
-  },
-  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+    "orders": {
+      "order_release_id": "order_id",
+      "order_line_id": "order_item_id",
+      "created_on": "order_date",
+      "seller_sku_code": "sku",
+      "style_name": "product_name",
+      "item_qty": "quantity",
+      "mrp_total": "gross_sales",
+      "seller_disc": "seller_discount",
+      "gst_amount": "tax_amount",
+      "order_status": "status",
+      "payment_method": "payment_mode"
+    },
+    "returns": {
+      "return_packet_id": "return_id",
+      "order_release_id": "order_id",
+      "return_created_date": "return_date",
+      "seller_sku_code": "sku",
+      "type_of_return": "return_type",
+      "qty": "quantity",
+      "refund_value": "refund_amount",
+      "reverse_logistics_fee": "reverse_shipping_cost",
+      "qc_status": "stock_condition",
+      "return_reason": "reason"
+    },
+    "settlements": {
+      "settlement_ref": "settlement_id",
+      "payout_date": "settlement_date",
+      "order_release_id": "order_id",
+      "order_value": "gross_payment",
+      "commission_amt": "marketplace_commission",
+      "fixed_fee": "fixed_closing_fee",
+      "pg_fee": "collection_payment_fee",
+      "forward_shipping": "shipping_fee",
+      "refund_adj": "refund_deduction",
+      "tcs_amt": "tcs_tds_withholding",
+      "net_settlement": "net_payout",
+      "utr_no": "utr_reference"
+    },
+    "ad_spend": {
+      "report_date": "spend_date",
+      "campaign": "campaign_name",
+      "sku_code": "sku",
+      "spend": "spend_amount",
+      "gmv": "attributed_revenue",
+      "orders": "attributed_orders"
+    }
+  }
 }
