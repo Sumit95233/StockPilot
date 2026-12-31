@@ -46,7 +46,7 @@ export default function ReconciliationPage() {
         title="Fee & Bank Settlement Reconciliation"
         description="Expected marketplace fees vs settlement-charged fees, refund deductions, TCS/TDS cash-flow lines, and overdue payouts."
         actions={
-          <a href="/api/reports/export?type=claims" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+          <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
             <Download className="h-3.5 w-3.5" /> Export Claim Pack CSV
           </a>
         }

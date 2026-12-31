@@ -54,7 +54,7 @@ export default function OverviewPage() {
         description="Unified contribution margin waterfall, channel economics, settlement gaps, and highest-impact leakage priorities."
         actions={
           <>
-            <a href="/api/reports/export?type=executive" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <a href={`/api/reports/export?type=executive${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
               <Download className="h-3.5 w-3.5" /> Export Summary CSV
             </a>
             <Link href="/leakage" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">

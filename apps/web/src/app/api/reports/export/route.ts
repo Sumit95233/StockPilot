@@ -6,12 +6,15 @@ import {
   exportSkuProfitabilityCsv,
 } from "@/lib/exports";
 import { formatINR, formatPct } from "@/lib/format";
+import { getFilteredSnapshot, parseSliceQuery } from "@/lib/engine/filter";
 import { getStore } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get("type") ?? "executive";
   const store = getStore();
-  const snap = store.snapshot;
+  const query = parseSliceQuery(req.nextUrl.searchParams);
+  const { snapshot: snap } = getFilteredSnapshot(query);
+  const suffix = query.channel ? `_${query.channel}` : "";
 
   if (type === "backup") {
     return new NextResponse(
@@ -68,16 +71,16 @@ export async function GET(req: NextRequest) {
   let filename = "stockpilot_export.csv";
   if (type === "sku") {
     csv = exportSkuProfitabilityCsv(snap);
-    filename = `stockpilot_sku_profitability_${snap.period_end}.csv`;
+    filename = `stockpilot_sku_profitability${suffix}_${snap.period_end}.csv`;
   } else if (type === "channel") {
     csv = exportChannelProfitabilityCsv(snap);
-    filename = `stockpilot_channel_profitability_${snap.period_end}.csv`;
+    filename = `stockpilot_channel_profitability${suffix}_${snap.period_end}.csv`;
   } else if (type === "claims") {
     csv = exportReconciliationClaimPackCsv(snap);
-    filename = `stockpilot_reconciliation_claims_${snap.period_end}.csv`;
+    filename = `stockpilot_reconciliation_claims${suffix}_${snap.period_end}.csv`;
   } else {
     csv = exportExecutiveSummaryCsv(snap);
-    filename = `stockpilot_executive_summary_${snap.period_end}.csv`;
+    filename = `stockpilot_executive_summary${suffix}_${snap.period_end}.csv`;
   }
 
   return new NextResponse(csv, {
