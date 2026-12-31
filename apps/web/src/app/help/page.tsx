@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, HelpCircle, Search, UploadCloud, ShieldAlert, FileSpreadsheet } from "lucide-react";
+import { ArrowRight, BookOpen, HelpCircle, PlayCircle, Search, UploadCloud, ShieldAlert, FileSpreadsheet } from "lucide-react";
 import { GLOSSARY_LIST, type GlossaryEntry } from "@/lib/glossary";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { QuickTourModal } from "@/components/onboarding/QuickTourModal";
 import { PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const CATEGORIES: ("All" | GlossaryEntry["category"])[] = ["All", "Sales", "Profit", "Fees & Payouts", "Marketing", "Stock"];
@@ -27,6 +28,7 @@ const FAQS = [
 export default function HelpPage() {
   const { isHinglish, t, toggleMode } = useLanguage();
   const [query, setQuery] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
   const [cat, setCat] = useState<"All" | GlossaryEntry["category"]>("All");
 
   const filtered = useMemo(() => {
@@ -45,9 +47,12 @@ export default function HelpPage() {
         title={t("How to Use StockPilot (In Plain Language)", "StockPilot Kaise Use Karein — Aasaan Bhasha Mein")}
         description={t("No finance degree needed! Follow 4 simple steps, search any business term with rupee examples, or solve upload doubts fast.", "Koi finance degree zaroori nahi! 4 aasaan steps dekho, kisi bhi word ka simple ₹ example padho, aur har sawal ka jawab pao.")}
         actions={
-          <button type="button" onClick={toggleMode} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
+          <>
+            <button type="button" onClick={() => setTourOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"><PlayCircle className="h-3.5 w-3.5" /> {t("Take 30s Tour", "30s Tour Dekho")}</button>
+            <button type="button" onClick={toggleMode} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
             {isHinglish ? "Switch to English" : "Switch to Hinglish Easy"}
-          </button>
+            </button>
+          </>
         }
       />
 
@@ -119,6 +124,7 @@ export default function HelpPage() {
           </div>
         </SectionCard>
       </div>
+      <QuickTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
