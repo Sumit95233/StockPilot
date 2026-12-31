@@ -1,0 +1,107 @@
+openapi: 3.1.0
+info:
+  title: StockPilot API
+  version: "1.0.0"
+  description: Operating intelligence, profitability (CM1/CM2/CM3), fee reconciliation, and grounded BI APIs for Indian D2C & SMEs.
+servers:
+  - url: http://localhost:3000
+    description: Local Next.js server
+paths:
+  /api/health:
+    get:
+      summary: Service liveness and demo/workspace status
+      responses:
+        "200": { description: Healthy }
+  /api/workspaces:
+    get:
+      summary: Read workspace configuration and zone record counts
+      responses: { "200": { description: Workspace config } }
+    patch:
+      summary: Update GST tax basis and alert thresholds (triggers recomputation)
+      responses: { "200": { description: Updated config } }
+    post:
+      summary: Load demo dataset or reset workspace empty
+      responses: { "200": { description: Action completed } }
+  /api/uploads:
+    get:
+      summary: List upload batches with counts and validation issues
+      responses: { "200": { description: Upload history } }
+    post:
+      summary: Upload canonical or marketplace CSV with SHA-256 dedupe and auto-mapping
+      responses: { "200": { description: Processed batch summary } }
+  /api/uploads/{id}/error-report:
+    get:
+      summary: Download rejected-row and warning CSV for an upload batch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses: { "200": { description: CSV error report } }
+  /api/analytics/overview:
+    get:
+      summary: Executive KPI summary, waterfall, daily trend, channels, top leakage
+      parameters:
+        - { name: channel, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses: { "200": { description: Analytics overview } }
+  /api/analytics/sales:
+    get:
+      summary: Orders, gross vs net sales, channel mix & top SKUs
+      responses: { "200": { description: Sales analytics } }
+  /api/analytics/profitability:
+    get:
+      summary: SKU/channel CM1, CM2, CM3, reconciliation summary & CAC metrics
+      responses: { "200": { description: Profitability analytics } }
+  /api/analytics/rto-risk:
+    get:
+      summary: COD vs Prepaid RTO risk matrix by channel
+      responses: { "200": { description: RTO risk matrix } }
+  /api/analytics/inventory:
+    get:
+      summary: Multi-outlet stock preview (days of cover, slow movers, stockout risk)
+      responses: { "200": { description: Inventory preview } }
+  /api/analytics/leakage:
+    get:
+      summary: Prioritised business leakage exceptions ranked by INR impact
+      responses: { "200": { description: Leakage exceptions } }
+  /api/reconciliation:
+    get:
+      summary: Fee variance summary and order-level reconciliation ledger
+      responses: { "200": { description: Reconciliation data } }
+  /api/alerts:
+    get:
+      summary: List alerts and unacknowledged count
+      responses: { "200": { description: Alert list } }
+    patch:
+      summary: Acknowledge or reopen a leakage exception
+      responses: { "200": { description: Updated alerts } }
+  /api/insights/ask:
+    post:
+      summary: Zero-hallucination English/Hinglish Q&A grounded in Analytics Zone
+      responses: { "200": { description: Grounded answer } }
+  /api/reports/export:
+    get:
+      summary: Download executive/sku/channel/claims CSV, weekly digest TXT, or DPDP JSON backup
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string, enum: [executive, sku, channel, claims, digest, backup] }
+      responses: { "200": { description: Exported file } }
+  /api/auth/status:
+    get:
+      summary: Inspect active RBAC role and capabilities
+      responses: { "200": { description: RBAC capabilities } }
+  /api/auth/session:
+    get: { summary: Verify signed HttpOnly session cookie, responses: { "200": { description: Session state } } }
+    post: { summary: Issue signed HttpOnly session cookie for demo role preview, responses: { "200": { description: Signed in } } }
+    delete: { summary: Clear session cookie, responses: { "200": { description: Signed out } } }
+  /api/release-check:
+    get:
+      summary: Live 7-point First-Release Readiness checklist gate
+      responses: { "200": { description: Checklist status } }
+  /api/internal/jobs/refresh:
+    post:
+      summary: Cron-authenticated daily recalculation trigger
+      responses: { "200": { description: Refresh completed } }
