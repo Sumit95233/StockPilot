@@ -2,12 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Download, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Download, HelpCircle, Sparkles, X } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary, TemplateType, UploadBatch } from "@/types/stockpilot";
 import { computeBusinessHealthScore } from "@/lib/engine/health-score";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart, TrendAreaChart, WaterfallChart } from "@/components/charts/AnalyticsCharts";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
 
 interface OverviewData {
@@ -36,7 +38,18 @@ export default function OverviewPage() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [uploads, setUploads] = useState<UploadBatch[]>([]);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  const { t } = useLanguage();
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [hideGuide, setHideGuide] = useState(false);
+
+  useEffect(() => {
+    try { if (window.localStorage.getItem("sp_hide_quick_guide") === "1") setHideGuide(true); } catch { /* ignore */ }
+  }, []);
+
+  function dismissGuide() {
+    setHideGuide(true);
+    try { window.localStorage.setItem("sp_hide_quick_guide", "1"); } catch { /* ignore */ }
+  }
 
   const loadAll = (f: FilterState) => {
     fetch(`/api/analytics/overview${buildFilterQuery(f)}`).then((r) => r.json()).then(setData);
@@ -148,8 +161,8 @@ export default function OverviewPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={`Period ${data.period_start} → ${data.period_end} • Metric Spec v${data.metric_version}`}
-        title="Profitability Overview"
-        description="Unified contribution margin waterfall, channel economics, settlement gaps, and highest-impact leakage priorities."
+        title={t("Home Profit Summary", "Asli Munafa Summary")}
+        description={t("See sales, expenses, ads profit, and money stuck with marketplaces — tap any (?) icon for simple ₹ examples.", "Bikri, kharcha, ads ke baad asli munafa aur kaha paisa fas raha hai — kisi bhi (?) pe click karke simple ₹ example dekho.")}
         actions={
           <>
             <a href={`/api/reports/export?type=executive${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
@@ -164,6 +177,26 @@ export default function OverviewPage() {
 
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
 
+      {!hideGuide && (
+        <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold text-brand-900">
+              <HelpCircle className="h-4 w-4 shrink-0 text-brand-600" />
+              <span>{t("First time here? 3 simple things to check:", "Pehli baar aaye ho? Bas ye 3 cheez dekho:")}</span>
+            </div>
+            <button type="button" onClick={dismissGuide} aria-label="Hide quick guide" className="rounded p-1 text-brand-700/70 hover:bg-brand-100 hover:text-brand-900">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <Link href="/uploads" className="rounded-lg bg-white px-3 py-1.5 font-medium text-slate-800 ring-1 ring-slate-200 hover:ring-brand-400">{t("1. Upload Excel / CSV", "1. Apni Excel / CSV Daalo")}</Link>
+            <Link href="/leakage" className="rounded-lg bg-white px-3 py-1.5 font-medium text-slate-800 ring-1 ring-slate-200 hover:ring-brand-400">{t("2. Stop Loss Alerts", "2. Nuksan Wali Cheez Roko")}</Link>
+            <Link href="/reconciliation" className="rounded-lg bg-white px-3 py-1.5 font-medium text-slate-800 ring-1 ring-slate-200 hover:ring-brand-400">{t("3. Copy Fee Claim Ticket", "3. Overcharged Fee Wapas Lao")}</Link>
+            <Link href="/help" className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700">{t("Open Easy Guide", "Aasaan Guide Kholo")}</Link>
+          </div>
+        </div>
+      )}
+
       {health && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -173,7 +206,7 @@ export default function OverviewPage() {
                 <span className="text-[9px] font-semibold uppercase opacity-90">Grade {health.grade}</span>
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-900">Business Profitability Health Score</div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">{t("Business Health Score", "Business Health Scorecard")}<HelpTip termKey="health_score" /></div>
                 <p className="text-xs text-slate-500">{health.headline}</p>
               </div>
             </div>
@@ -200,17 +233,17 @@ export default function OverviewPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`AOV ${formatINR(s.aov)} • ${s.shipped_orders} shipped`} tone="brand" badge="Area 1" />
-        <KpiCard label="Net Sales" value={formatINR(s.net_sales)} sublabel={`Gross ${formatINR(s.gross_sales, true)} (−${formatINR(s.discounts + s.cancellations + s.refunds, true)})`} tone="default" />
-        <KpiCard label="CM1 (Product Margin)" value={formatINR(s.cm1)} sublabel={`${formatPct(s.cm1_pct)} of Net Sales${s.cogs_incomplete ? " • Missing COGS!" : ""}`} tone="profit" badge="COGS" />
-        <KpiCard label="CM2 (After Fees)" value={formatINR(s.cm2)} sublabel={`${formatPct(s.cm2_pct)} • Fees ${formatINR(s.variable_fees, true)}`} tone={s.cm2 >= 0 ? "profit" : "loss"} badge="Channel" />
+        <KpiCard label={t("Total Orders", "Total Orders")} helpKey="gross_sales" value={String(s.total_orders)} sublabel={`AOV ${formatINR(s.aov)} • ${s.shipped_orders} shipped`} tone="brand" badge="Area 1" />
+        <KpiCard label={t("Net Sales", "Asli Bikri")} helpKey="net_sales" value={formatINR(s.net_sales)} sublabel={`Gross ${formatINR(s.gross_sales, true)} (−${formatINR(s.discounts + s.cancellations + s.refunds, true)})`} tone="default" />
+        <KpiCard label={t("CM1 (Product Margin)", "CM1 (Cost Katke)")} helpKey="cm1" value={formatINR(s.cm1)} sublabel={`${formatPct(s.cm1_pct)} of Net Sales${s.cogs_incomplete ? " • Missing COGS!" : ""}`} tone="profit" badge="COGS" />
+        <KpiCard label={t("CM2 (After Fees)", "CM2 (Fees Katke)")} helpKey="cm2" value={formatINR(s.cm2)} sublabel={`${formatPct(s.cm2_pct)} • Fees ${formatINR(s.variable_fees, true)}`} tone={s.cm2 >= 0 ? "profit" : "loss"} badge="Channel" />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="CM3 (Net Contribution)" value={formatINR(s.cm3)} sublabel={`${formatPct(s.cm3_pct)} • Ads ${formatINR(s.ad_spend, true)}`} tone={s.cm3 >= 0 ? "profit" : "loss"} badge="True Profit" />
-        <KpiCard label="RTO / COD Impact" value={formatINR(s.rto_cod_impact)} sublabel={`${s.rto_orders} RTO orders (${formatPct(s.rto_rate_pct)})`} tone={s.rto_rate_pct > 20 ? "loss" : "warn"} badge="Leakage" />
-        <KpiCard label="Net Fee Variance" value={formatINR(s.fee_variance)} sublabel={`${data.reconciliation_summary.overcharged_count} overcharged • ${data.reconciliation_summary.undercharged_count} under`} tone={s.fee_variance > 0 ? "loss" : "profit"} badge="Area 4" />
-        <KpiCard label="Pending Payout Gap" value={formatINR(s.settlement_gap_inr)} sublabel={`${data.reconciliation_summary.pending_settlement_count} orders past SLA • ${s.negative_margin_sku_count} neg-CM3 SKUs`} tone={s.settlement_gap_inr > 0 ? "warn" : "default"} />
+        <KpiCard label={t("CM3 (True Profit)", "CM3 (Asli Munafa)")} helpKey="cm3" value={formatINR(s.cm3)} sublabel={`${formatPct(s.cm3_pct)} • Ads ${formatINR(s.ad_spend, true)}`} tone={s.cm3 >= 0 ? "profit" : "loss"} badge="True Profit" />
+        <KpiCard label={t("RTO / COD Loss", "RTO / COD Nuksan")} helpKey="rto" value={formatINR(s.rto_cod_impact)} sublabel={`${s.rto_orders} RTO orders (${formatPct(s.rto_rate_pct)})`} tone={s.rto_rate_pct > 20 ? "loss" : "warn"} badge="Leakage" />
+        <KpiCard label={t("Net Fee Variance", "Zyada Kati Fee")} helpKey="fee_variance" value={formatINR(s.fee_variance)} sublabel={`${data.reconciliation_summary.overcharged_count} overcharged • ${data.reconciliation_summary.undercharged_count} under`} tone={s.fee_variance > 0 ? "loss" : "profit"} badge="Area 4" />
+        <KpiCard label={t("Pending Payout Gap", "Atka Hua Paisa")} helpKey="pending_sla" value={formatINR(s.settlement_gap_inr)} sublabel={`${data.reconciliation_summary.pending_settlement_count} orders past SLA • ${s.negative_margin_sku_count} neg-CM3 SKUs`} tone={s.settlement_gap_inr > 0 ? "warn" : "default"} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
