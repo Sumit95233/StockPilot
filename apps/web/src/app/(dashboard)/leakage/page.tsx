@@ -118,7 +118,7 @@ export default function LeakagePage() {
           <div className="flex flex-wrap items-center gap-1.5">
             <label className="relative">
               <Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search SKU / reason..." className="w-40 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search exceptions by SKU, code, or reason" placeholder="Search SKU / reason..." className="w-40 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" />
             </label>
             <button onClick={() => setOpenOnly(!openOnly)} className={`rounded-md border px-2.5 py-1 text-[10px] font-semibold ${openOnly ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-600"}`}>
               {openOnly ? "Open Only ✓" : "Show Open Only"}

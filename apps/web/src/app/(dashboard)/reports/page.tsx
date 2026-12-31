@@ -21,10 +21,12 @@ export default function ReportsPage() {
   const { t } = useLanguage();
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [channels, setChannels] = useState<string[]>([]);
+  const [periodEnd, setPeriodEnd] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/analytics/overview").then((r) => r.json()).then((d) => {
       if (Array.isArray(d?.available_channels)) setChannels(d.available_channels);
+      if (typeof d?.period_end === "string" && d.period_end) setPeriodEnd(d.period_end);
     }).catch(() => undefined);
   }, []);
 
@@ -44,7 +46,7 @@ export default function ReportsPage() {
         }
       />
 
-      <FilterBar value={filter} channels={channels} onChange={setFilter} />
+      <FilterBar value={filter} channels={channels} anchorDate={periodEnd} onChange={setFilter} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {EXPORTS.map((ex) => (
@@ -52,7 +54,7 @@ export default function ReportsPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-slate-900">{ex.title}</h3><span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">{ex.tag}</span></div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">{ex.desc}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">{ex.desc}</p>
               </div>
               <a
                 href={`/api/reports/export?type=${ex.key}${ex.key === "backup" ? "" : suffix}`}

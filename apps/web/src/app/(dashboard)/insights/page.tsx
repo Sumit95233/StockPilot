@@ -107,7 +107,7 @@ export default function InsightsPage() {
         description="Every insight is grounded strictly in reconciled Analytics Zone calculations — zero hallucinated numbers."
         actions={
           <>
-            <button onClick={copyWhatsApp} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-profit-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-profit-700">
+            <button onClick={copyWhatsApp} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
               {copiedWa ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedWa ? "Copied for WhatsApp!" : "Copy WhatsApp Brief"}
             </button>
@@ -136,6 +136,7 @@ export default function InsightsPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            aria-label="Ask StockPilot a business question"
             placeholder="e.g., Best profitable SKU kaunsa hai? or Compare Amazon vs Flipkart"
             className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-600 focus:bg-white"
           />
