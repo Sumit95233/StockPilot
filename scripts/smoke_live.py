@@ -52,8 +52,7 @@ def run_smoke(base: str) -> None:
     cj = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     send("POST", "/api/auth/session", {"email": "viewer@example.com", "role": "viewer"}, op)
-    st_403, _ = send("POST", "/api/uploads", {"template_type": "orders", "csv_text": "a
-1"}, op)
+    st_403, _ = send("POST", "/api/uploads", {"template_type": "orders", "csv_text": "a\n1"}, op)
     assert st_403 == 403, f"Expected 403 for viewer upload, got {st_403}"
     op.open(urllib.request.Request(base + "/api/auth/session", method="DELETE"), timeout=10)
 
