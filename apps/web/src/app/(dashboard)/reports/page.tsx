@@ -4,19 +4,21 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileDown, Printer } from "lucide-react";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const EXPORTS = [
-  { key: "executive", title: "Executive Profitability Summary (CSV)", desc: "Frozen v1.0 rollups: Gross, Net Sales, CM1, CM2, CM3, RTO/COD impact, fee variance & settlement gap." },
-  { key: "sku", title: "SKU Unit Economics Export (CSV)", desc: "Per-SKU breakdown with direct & largest-remainder allocated ad spend — sum matches Dashboard identically." },
-  { key: "channel", title: "Channel Comparison Export (CSV)", desc: "Amazon, Flipkart, Myntra & Shopify comparison with prepaid/COD split, RTO %, and contribution margins." },
-  { key: "claims", title: "Reconciliation Claim Pack (CSV)", desc: "Filtered dispute-ready CSV containing OVERCHARGED, REFUND_MISMATCH, PENDING_SETTLEMENT & ORPHAN rows." },
-  { key: "whatsapp", title: "WhatsApp Owner Brief (TXT)", desc: "Compact WhatsApp-formatted summary with bold KPIs & top leaks ready to share with co-founders or ops." },
-  { key: "digest", title: "Weekly Profitability Digest (TXT)", desc: "Plain-text summary email payload with top 3 priority actions ready for owner review." },
-  { key: "backup", title: "Full Workspace JSON Backup (DPDP)", desc: "Complete workspace configuration, record counts & computed Analytics snapshot for owner portability." },
+  { key: "executive", tag: "Owner / Summary", title: "Executive Profitability Summary (CSV)", desc: "Frozen v1.0 rollups: Gross, Net Sales, CM1, CM2, CM3, RTO/COD impact, fee variance & settlement gap." },
+  { key: "sku", tag: "Product Audit", title: "SKU Unit Economics Export (CSV)", desc: "Per-SKU breakdown with direct & largest-remainder allocated ad spend — sum matches Dashboard identically." },
+  { key: "channel", tag: "Channel Mix", title: "Channel Comparison Export (CSV)", desc: "Amazon, Flipkart, Myntra & Shopify comparison with prepaid/COD split, RTO %, and contribution margins." },
+  { key: "claims", tag: "Claim Money Back", title: "Reconciliation Claim Pack (CSV)", desc: "Filtered dispute-ready CSV containing OVERCHARGED, REFUND_MISMATCH, PENDING_SETTLEMENT & ORPHAN rows." },
+  { key: "whatsapp", tag: "For WhatsApp", title: "WhatsApp Owner Brief (TXT)", desc: "Compact WhatsApp-formatted summary with bold KPIs & top leaks ready to share with co-founders or ops." },
+  { key: "digest", tag: "For Email", title: "Weekly Profitability Digest (TXT)", desc: "Plain-text summary email payload with top 3 priority actions ready for owner review." },
+  { key: "backup", tag: "For CA / Backup", title: "Full Workspace JSON Backup (DPDP)", desc: "Complete workspace configuration, record counts & computed Analytics snapshot for owner portability." },
 ];
 
 export default function ReportsPage() {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [channels, setChannels] = useState<string[]>([]);
 
@@ -33,7 +35,7 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Single Source of Truth Exports"
-        title="Reports & Downloads"
+        title={t("Reports & Downloads", "Reports, Excel & PDF Download")}
         description="Every download queries the exact same Analytics Zone snapshot displayed in your dashboards — slice by channel or date before downloading."
         actions={
           <Link href="/reports/print" className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
@@ -49,7 +51,7 @@ export default function ReportsPage() {
           <SectionCard key={ex.key}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">{ex.title}</h3>
+                <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-slate-900">{ex.title}</h3><span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">{ex.tag}</span></div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">{ex.desc}</p>
               </div>
               <a
