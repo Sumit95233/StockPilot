@@ -10,27 +10,31 @@
 
 ## Status
 
-**MVP Modular Monolith Built & Verified (Phases 1–4 Working Foundation)**
+**Live Production SaaS — Deployed & Verified (Wave 6)**
 
-- **Web App (pps/web/):** Next.js 15 + TypeScript + Tailwind + Recharts — 14 live interactive pages (incl. What-If Profit Simulator, Ask StockPilot, Product Tour, Role Switcher & Printable CA Report) + 17 API routes (incl. COD vs Prepaid RTO Risk Matrix) (auto-seeded with synthetic Indian D2C demo data, live CSV uploads, error reports, SHA-256 duplicate protection, and CSV exports matching dashboard totals).
-- **Data Engine (services/data-engine/):** Python exact Decimal pipeline (ingestion, validation, cleaning, mapping, reconciliation, CM1/CM2/CM3 profitability, inventory preview, leakage intelligence, exporters, CLI) — **9/9 golden tests (TC-01–TC-09) passing** with **100% parity** vs TypeScript integer-paise engine.
-- **Database (database/migrations/):** Complete 3-zone PostgreSQL schema (core, 
-aw, cleaned, nalytics, ops), indexes, and Row-Level Security policies.
-- **Workers (services/workers/):** Daily refresh, alert evaluator, and weekly profitability digest scripts.
+- **Live App:** https://stockpilot-seven-ebon.vercel.app (Vercel Hobby, Mumbai `bom1`, **7/7** `/api/release-check` passing)
+- **Web App (`apps/web/`):** Next.js 15 + TypeScript + Tailwind + Recharts — **14 interactive pages** (incl. What-If Profit Simulator, Ask StockPilot, Product Tour, Multi-Tenant Auth `/login` with Sign In / Create Account / Demo Role Preview, and Printable CA Report) + **19 API routes** (`39/39` built routes, `8/8` Node tests passing).
+- **Cloud Persistence & Auth:** Managed **Neon PostgreSQL** (`@neondatabase/serverless`, 3-zone schema + RLS, 20 tables across 5 schemas) + private **Vercel Blob** (`@vercel/blob`, `bom1`) + salted `crypto.scryptSync` password hashing with signed `HttpOnly` `Secure` session cookies.
+- **Data Engine (`services/data-engine/`):** Python exact `Decimal` pipeline (ingestion, validation, cleaning, mapping, reconciliation, CM1/CM2/CM3 profitability, GST, cohorts, rate cards, pricing, RTO analyzer, reorder planner, intelligence, exporters, CLI) — **31/31 tests passing** (incl. golden TC-01–TC-09 & API/DB/CSV contract drift guard) with exact parity vs TypeScript integer-paise engine.
+- **Database (`database/migrations/`):** Complete 3-zone PostgreSQL migrations (`0001_init_zones.sql`, `0002_rls_and_indexes.sql`, `0003_auth_and_state_cache.sql`) + demo seed (`001_demo_workspace.sql`) + `scripts/migrate_neon.mjs`.
+- **Workers (`services/workers/`):** Daily refresh (Vercel Cron `0 2 * * *`), alert evaluator, fee audit, and weekly profitability digest scripts.
 
 ### Quick Start
 
-`ash
-# 1. Run the Next.js web app (auto-loads synthetic Kaveri Craft D2C dataset)
+```bash
+# 1. Run the Next.js web app (local demo mode, or configure apps/web/.env.local for Neon + Blob)
 cd apps/web
 npm install
 npm run dev
 # Open http://localhost:3000
 
-# 2. Run Python data engine golden tests (TC-01 to TC-09)
+# 2. Run Python data engine & contract drift tests (31/31)
 cd ../..
 python -m unittest discover -s services/data-engine/tests -v
-`
+
+# 3. Smoke test live deployment
+python scripts/smoke_live.py --base-url https://stockpilot-seven-ebon.vercel.app
+```
 
 ---
 
@@ -107,10 +111,10 @@ StockPilot/
 ├── schemas/                  # Canonical Common Data Model & upload JSON Schemas + ER diagram
 ├── templates/                # 5 standard CSV templates, channel mappings & sample specs
 ├── database/                 # PostgreSQL 3-zone structure (raw / cleaned / analytics) & migrations
-├── apps/web/                 # Next.js + TypeScript modular monolith app skeleton (no code yet)
+├── apps/web/                 # Next.js + TypeScript modular monolith app 
 ├── services/
-│   ├── data-engine/          # Python + Pandas processing pipeline skeleton (no code yet)
-│   └── workers/              # Cron/queue worker skeleton for refreshes, alerts & digests
+│   ├── data-engine/          # Python + Pandas processing pipeline 
+│   └── workers/              # Cron/queue worker for refreshes, alerts & digests
 ├── tests/                    # Testing pyramid & golden reconciliation dataset plan
 ├── infra/                    # Vercel, Postgres, Object Storage & monitoring blueprints
 └── scripts/                  # Future repository & operational utility scripts

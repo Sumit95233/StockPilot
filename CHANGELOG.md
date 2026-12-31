@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 6 — Live Production Cloud Launch: Neon Postgres, Private Blob & Multi-Tenant Auth)
+- Provisioned and migrated live **Neon PostgreSQL** (`0001_init_zones.sql`, `0002_rls_and_indexes.sql`, `0003_auth_and_state_cache.sql`, `001_demo_workspace.sql` via `scripts/migrate_neon.mjs`; 20 tables across 5 schemas).
+- Provisioned private **Vercel Blob** store (`bom1` Mumbai) for raw CSV uploads and validation error reports (`apps/web/src/lib/storage/blob.ts`).
+- Wired dual-mode multi-tenant persistence (`apps/web/src/lib/store.ts`, `apps/web/src/lib/engine/filter.ts`) keeping `analytics.workspace_state_cache` JSONB alongside normalized SQL rows (`raw.upload_batches`, `cleaned.orders`, `cleaned.skus`, `analytics.calculation_runs`).
+- Implemented real user **Sign Up** (`POST /api/auth/register`) and **Sign In** (`POST /api/auth/session` `mode: "credentials"`) with salted `crypto.scryptSync` + `timingSafeEqual` verification, isolated tenant workspaces, `HttpOnly`/`Secure` signed cookies, and scoped Demo Role Preview locked to `DEMO_WORKSPACE_ID`.
+- Upgraded `/login` UI with **Sign In**, **Create Account**, and **Demo Role Preview** tabs, live backend badge, permissions list, and **Sign Out** button.
+- Added `GET` handler on `/api/internal/jobs/refresh` for Vercel Cron (`0 2 * * *`), `outputFileTracingIncludes` for `./public/templates/**/*` in `next.config.ts`, and `/api/auth/register` in `docs/api/openapi.yaml`.
+- Deployed live to **https://stockpilot-seven-ebon.vercel.app** (`bom1` region): **7/7** `/api/release-check`, `smoke_live.py` green across 14 routes + parity + Ask AI + Viewer `403`, real multi-tenant signup/upload/Blob/SQL/login E2E verified & cleaned up, and Playwright verified with 0 console errors/warnings.
+- Fixed tablet-width KPI badge clipping (`xl:inline-flex` in `primitives.tsx`) and single-line header button wrapping (`AppShell.tsx`, `CommandPalette.tsx`).
+
 ### Added (Phase 0 — Blueprint & Repository Architecture)
 - Repository hygiene files (`.gitignore`, `.gitattributes`, `.editorconfig`, `LICENSE`).
 - Project overview, governance docs, and environment variable template.
