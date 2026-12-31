@@ -5,6 +5,7 @@ import { Download, Search } from "lucide-react";
 import type { ReconStatus, ReconciliationRow, ReconciliationSummary } from "@/types/stockpilot";
 import { formatChannel, formatINR } from "@/lib/format";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
+import { ReconStatusChart } from "@/components/charts/BreakdownCharts";
 import { KpiCard, LoadingState, PageHeader, ReconBadge, SectionCard } from "@/components/ui/primitives";
 
 const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
@@ -59,6 +60,10 @@ export default function ReconciliationPage() {
         <KpiCard label="Pending Payout Gap" value={formatINR(s.pending_payout_inr)} sublabel={`${s.pending_settlement_count} orders past SLA`} tone="warn" />
         <KpiCard label="Actual Bank Payout" value={formatINR(s.total_actual_payout)} sublabel={`TCS/TDS ${formatINR(s.total_tcs_tds)} (cash-flow)`} tone="brand" />
       </div>
+
+      <SectionCard title="Reconciliation Status Distribution" subtitle="Count of orders/payouts by matching outcome">
+        <ReconStatusChart summary={s} />
+      </SectionCard>
 
       <SectionCard
         title="Order-Level Reconciliation Ledger"
