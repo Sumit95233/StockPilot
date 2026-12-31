@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 10 — Effortless 3-Second Clarity & Interactive Onboarding)
+- Added **3-Second Business Story Card** at the top of **`/overview`** (`1. You Sold → 2. Costs & Ads → 3. You Kept` + 1-sentence human verdict in English & Hinglish).
+- Added **`Simple View` / `Full View` toggle** (`localStorage` persisted) and plain-language chart reading captions on `/overview`.
+- Added interactive **4-step `QuickTourModal`** walkthrough (`apps/web/src/components/onboarding/QuickTourModal.tsx`) wired into `/overview` and `/help` (`30s Tour`).
+- Upgraded **`SkuDetailDrawer`** with a traffic-light verdict banner (`Profitable` / `Losing Money` / `Missing Product Cost`) and Hinglish step-by-step rupee breakdown.
+- Replaced the single flagged toggle on **`/profitability`** with live **`All` / `Profit` / `Loss` / `Add Cost`** pill tabs with counts.
+- Added exact canonical **Column Cheat-Sheet** with **1-click `Copy Headers`** button on **`/uploads`** (verified verbatim against `templates/csv/*.csv` by contract test).
+- Added live active filter summary chip (`Showing: ...`) in **`FilterBar`** and a subtle floating **`Help`** pill on desktop screens (`AppShell`).
+- Added 5 new Wave 10 tests (`apps/web/src/lib/engine/tests/wave10.test.mjs`, **28/28** web tests passing).
+
 ### Added (Wave 9 — Beginner-Friendly UX, Hinglish Easy Mode, Help Hub & Mobile Bottom Nav)
 - Added **`LanguageProvider`** (`apps/web/src/components/providers/LanguageProvider.tsx`) with persistent **`EN / Hinglish Easy Mode`** toggle in the top bar.
 - Added plain-language **`GLOSSARY`** (`apps/web/src/lib/glossary.ts`) covering 19 business/finance terms in both English and Hinglish with concrete `₹` examples.
