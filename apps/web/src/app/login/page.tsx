@@ -168,6 +168,8 @@ export default function LoginPage() {
         description="Access your isolated PostgreSQL workspace with scrypt-hashed credentials, or preview RBAC roles inside the public Kaveri Craft demo."
       />
 
+      <div className="rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-2.5 text-xs text-brand-900"><strong>Just exploring?</strong> Click <strong>Demo Role Preview</strong> to try everything instantly — no password needed! Or pick <strong>Create Account</strong> for your own private business workspace.</div>
+
       <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
         {(
           [
