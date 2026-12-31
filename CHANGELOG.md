@@ -25,3 +25,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Background workers: `run_refresh.py`, `evaluate_alerts.py`, `weekly_digest.py`.
 - Synthetic Indian D2C dataset (`Kaveri Craft D2C`, 56 orders across Amazon/Flipkart/Myntra/Shopify) with verified 100% Python == TypeScript parity.
 - Next.js 15 + TypeScript + Tailwind + Recharts web app with 10 interactive pages, 14 API routes, drag-and-drop CSV upload, auto-channel mapping, inline error inspector, live channel/date `FilterBar`, `SkuDetailDrawer`, Order/UTR search, security headers, `vercel.json`, and live 7-point First-Release Readiness panel.
+
+### Added (Wave 3 — Platform Depth & Owner UX)
+- Python exact `Decimal` GST extraction helpers (`gst.py`), new-vs-repeat customer cohort economics (`cohorts.py`), and `MarketplaceConnector` ABC contract for future API sync (`connector_interface.py`) + unit tests.
+- Web auth & platform foundations: RBAC matrix (`rbac.ts`), timing-safe HMAC session helpers (`session.ts`), private storage key sanitizers (`keys.ts`), standardized `apiError` envelope (`api-error.ts`), and `/api/auth/status`.
+- Deterministic zero-hallucination **Ask StockPilot** business Q&A engine (`/api/insights/ask`) answering Hinglish/English owner questions directly from Analytics Zone data.
+- Interactive `Ctrl+K` `CommandPalette`, sortable SKU Profitability columns, `ChannelRtoChart`, `ReconStatusChart`, printable CA/Board PDF view (`/reports/print`), weekly digest `.txt` export, and DPDP JSON workspace backup export.
+- New docs: Hinglish Owner FAQ, Seller Channel Export Guide, Error Code Catalog, and India DPDP Act readiness checklist.

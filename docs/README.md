@@ -37,3 +37,9 @@ Single source of truth for **StockPilot** product planning, architecture, metric
 - [Operations Runbook](deployment/operations-runbook.md)
 - [Vercel Setup Guide](deployment/vercel-setup-guide.md)
 - [API Contract Outline](api/api-contract-outline.md)
+
+## Guides & Governance (Wave 3)
+- [Hinglish Owner FAQ](product/hinglish-owner-faq.md) — Simple CM1/CM2/CM3, RTO, TCS/TDS & dedupe guide
+- [Seller Channel Export Guide](workflows/channel-export-guide.md) — Export steps for Amazon, Flipkart, Myntra, Shopify & Tally/Vyapar
+- [Canonical Error Code Catalog](api/error-codes.md) — Upload validation & HTTP API error codes
+- [India DPDP Act Checklist](deployment/dpdp-compliance-checklist.md) — SME data privacy & portability readiness
