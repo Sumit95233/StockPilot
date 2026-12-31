@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (Wave 11 — Skills-Driven Upgrade: Vercel Custom Metrics, PWA, Dynamic OG & Lighthouse 100s)
+- Added **`@vercel/functions@4.0.10`** low-cardinality Custom Metrics wrapper (`apps/web/src/lib/metrics.ts`) and instrumented 6 core Vercel Functions (`auth.register`, `auth.login`, `upload.processed`, `upload.rows_total`, `insights.ask`, `export.generated`, `cron.refresh` + `*.duration_ms` — zero PII tags).
+- Added installable **PWA Web App Manifest** (`apps/web/src/app/manifest.ts`) and dynamic **1200×630 OpenGraph preview image** (`apps/web/src/app/opengraph-image.tsx`) for crisp WhatsApp/LinkedIn/X shares.
+- Upgraded **SEO & Viewport metadata** (`layout.tsx`: `metadataBase`, `title.template`, `openGraph`, `twitter`, `viewportFit: "cover"`, `themeColor`; `robots.ts` sitemap URL; `sitemap.ts` live production URL default).
+- Fixed **all real Chrome DevTools Lighthouse audits** (WCAG AA `color-contrast` on 9 nodes, `label-content-name-mismatch` on `EN / Hi` toggle, `prefers-reduced-motion`, touch momentum scrolling, and notched mobile `safe-area-inset-bottom`).
+- Applied Vercel **`react-best-practices`**: `AbortController` + `Promise.all` parallel fetches in `AppShell`, and `next/dynamic` lazy-loading with skeletons for Recharts charts on `/overview`.
+- Added 3 new Wave 11 tests (`apps/web/src/lib/engine/tests/wave11.test.mjs`, **31/31** web tests + **31/31** Python tests passing).
+
 ### Added (Wave 10 — Effortless 3-Second Clarity & Interactive Onboarding)
 - Added **3-Second Business Story Card** at the top of **`/overview`** (`1. You Sold → 2. Costs & Ads → 3. You Kept` + 1-sentence human verdict in English & Hinglish).
 - Added **`Simple View` / `Full View` toggle** (`localStorage` persisted) and plain-language chart reading captions on `/overview`.
