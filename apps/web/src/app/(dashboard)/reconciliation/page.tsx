@@ -6,9 +6,12 @@ import type { ReconStatus, ReconciliationRow, ReconciliationSummary } from "@/ty
 import { buildDisputeTicket } from "@/lib/engine/disputes";
 import { formatChannel, formatINR } from "@/lib/format";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
-import { ReconStatusChart } from "@/components/charts/BreakdownCharts";
+import dynamic from "next/dynamic";
+
+const ReconChartSkel = () => <div className="h-56 w-full animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />;
+const ReconStatusChart = dynamic(() => import("@/components/charts/BreakdownCharts").then((m) => m.ReconStatusChart), { ssr: false, loading: ReconChartSkel });
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { KpiCard, LoadingState, PageHeader, ReconBadge, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, ReconBadge, SectionCard } from "@/components/ui/primitives";
 
 const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
   { key: "ALL", label: "All" },
@@ -22,7 +25,9 @@ const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
 
 export default function ReconciliationPage() {
   const { t } = useLanguage();
-  const [data, setData] = useState<{ available_channels: string[]; summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
+  const [data, setData] = useState<{ available_channels: string[]; period_end?: string; summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [workspaceName, setWorkspaceName] = useState("StockPilot Merchant");
   const [tab, setTab] = useState<"ALL" | ReconStatus>("ALL");
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
@@ -31,8 +36,19 @@ export default function ReconciliationPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/reconciliation${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData);
-  }, [filter]);
+    const ctrl = new AbortController();
+    setLoadError(null);
+    fetch(`/api/reconciliation${buildFilterQuery(filter)}`, { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setData)
+      .catch((err) => {
+        if (!ctrl.signal.aborted) setLoadError(err instanceof Error ? err.message : "Network error");
+      });
+    return () => ctrl.abort();
+  }, [filter, retryKey]);
 
   useEffect(() => {
     fetch("/api/workspaces").then((r) => r.json()).then((d) => {
@@ -59,6 +75,7 @@ export default function ReconciliationPage() {
     setTimeout(() => setCopied(false), 1800);
   }
 
+  if (loadError) return <ErrorState title={t("Could not load reconciliation ledger", "Fees & payout data load nahi ho paya")} body={`Error: ${loadError}`} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
   const s = data.summary;
 
@@ -75,7 +92,7 @@ export default function ReconciliationPage() {
         }
       />
 
-      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+      <FilterBar value={filter} channels={data.available_channels ?? []} anchorDate={data.period_end || undefined} onChange={setFilter} />
 
       {s.total_overcharge_inr > 0 && (
         <div className="rounded-xl border border-loss-200 bg-loss-50 px-4 py-3 text-xs text-loss-900">
@@ -103,7 +120,8 @@ export default function ReconciliationPage() {
         subtitle={`${s.matched_count} matched • ${s.refund_mismatch_count} refund mismatch • ${s.orphan_settlement_count} orphan payout`}
         action={
           <div className="flex flex-wrap items-center gap-1.5">
-            <label className="relative"><Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Order / UTR..." className="w-36 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" /></label>
+            <label className="relative"><Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search Order ID, Settlement ID, or UTR"
+              placeholder="Order / UTR..." className="w-36 rounded-md border border-slate-200 bg-slate-50 py-1 pl-7 pr-2 text-[11px] outline-none focus:border-brand-600 focus:bg-white" /></label>
             {TABS.map((t) => (
               <button
                 key={t.key}
