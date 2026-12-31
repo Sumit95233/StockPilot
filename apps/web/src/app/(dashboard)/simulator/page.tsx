@@ -16,6 +16,7 @@ import {
 import type { AnalyticsSnapshot } from "@/types/stockpilot";
 import { runWhatIfScenario, type ScenarioInput } from "@/lib/engine/simulator";
 import { formatINR, formatPct } from "@/lib/format";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 const DEFAULT_SCENARIO: ScenarioInput = {
@@ -51,6 +52,7 @@ const PRESETS: { label: string; desc: string; value: ScenarioInput }[] = [
 ];
 
 export default function SimulatorPage() {
+  const { t } = useLanguage();
   const [snap, setSnap] = useState<AnalyticsSnapshot | null>(null);
   const [input, setInput] = useState<ScenarioInput>(PRESETS[0].value);
   const [copiedPlan, setCopiedPlan] = useState(false);
@@ -98,7 +100,7 @@ export default function SimulatorPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Interactive Scenario Lab"
-        title="What-If Profit Simulator"
+        title={t("What-If Profit Simulator", "Agar Aisa Karein To Kitna Munafa?")}
         description="Stress-test ad cuts, RTO fixes, pricing adjustments, COGS negotiations, and marketplace fee claims directly on your live CM3 numbers."
         actions={
           <>
@@ -134,9 +136,22 @@ export default function SimulatorPage() {
         ))}
       </div>
 
+      <div className="rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-3 text-xs text-brand-950">
+        <strong>{t("Live Outcome:", "Seedha Natija:")}</strong>{" "}
+        {result.profit_unlocked >= 0
+          ? t(
+              `With these changes, your CM3 profit moves from ${formatINR(result.baseline_cm3)} to ${formatINR(result.simulated_cm3)} — unlocking +${formatINR(result.profit_unlocked)} extra profit!`,
+              `In badlaavon se aapka asli munafa ${formatINR(result.baseline_cm3)} se badhkar ${formatINR(result.simulated_cm3)} ho sakta hai — yaani +${formatINR(result.profit_unlocked)} extra bachenge!`,
+            )
+          : t(
+              `These settings lower CM3 from ${formatINR(result.baseline_cm3)} to ${formatINR(result.simulated_cm3)} (${formatINR(result.profit_unlocked)}). Try pausing loss-making ads first.`,
+              `In settings se munafa ${formatINR(result.baseline_cm3)} se ghatkar ${formatINR(result.simulated_cm3)} reh jayega. Pehle loss wale ads band karke dekho.`,
+            )}
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Baseline CM3" value={formatINR(result.baseline_cm3)} sublabel={formatPct(snap.summary.cm3_pct)} tone={result.baseline_cm3 >= 0 ? "profit" : "loss"} />
-        <KpiCard label="Simulated CM3" value={formatINR(result.simulated_cm3)} sublabel={`Projected ${formatPct(result.projected_margin_pct)} margin`} tone={result.simulated_cm3 >= 0 ? "profit" : "loss"} badge="Live" />
+        <KpiCard label={t("Current CM3", "Abhi Ka Munafa")} helpKey="cm3" value={formatINR(result.baseline_cm3)} sublabel={formatPct(snap.summary.cm3_pct)} tone={result.baseline_cm3 >= 0 ? "profit" : "loss"} />
+        <KpiCard label={t("New Simulated CM3", "Naya Munafa")} helpKey="cm3" value={formatINR(result.simulated_cm3)} sublabel={`Projected ${formatPct(result.projected_margin_pct)} margin`} tone={result.simulated_cm3 >= 0 ? "profit" : "loss"} badge="Live" />
         <KpiCard label="Profit Unlocked" value={`${result.profit_unlocked >= 0 ? "+" : ""}${formatINR(result.profit_unlocked)}`} sublabel="vs current period baseline" tone={result.profit_unlocked >= 0 ? "brand" : "loss"} />
         <KpiCard label="Simulated Ad Spend" value={formatINR(result.simulated_ad_spend)} sublabel={`${result.paused_sku_count} bleeding SKU(s) paused`} tone="default" />
       </div>
