@@ -6,7 +6,12 @@ import { ArrowRight, CheckCircle2, Circle, Download, Eye, HelpCircle, PlayCircle
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, LeakageException, ReconciliationSummary, TemplateType, UploadBatch } from "@/types/stockpilot";
 import { computeBusinessHealthScore } from "@/lib/engine/health-score";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
-import { ChannelComparisonChart, TrendAreaChart, WaterfallChart } from "@/components/charts/AnalyticsCharts";
+import dynamic from "next/dynamic";
+
+const ChartFallback = () => <div className="h-72 w-full animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />;
+const WaterfallChart = dynamic(() => import("@/components/charts/AnalyticsCharts").then((m) => m.WaterfallChart), { ssr: false, loading: ChartFallback });
+const TrendAreaChart = dynamic(() => import("@/components/charts/AnalyticsCharts").then((m) => m.TrendAreaChart), { ssr: false, loading: ChartFallback });
+const ChannelComparisonChart = dynamic(() => import("@/components/charts/AnalyticsCharts").then((m) => m.ChannelComparisonChart), { ssr: false, loading: ChartFallback });
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { QuickTourModal } from "@/components/onboarding/QuickTourModal";
