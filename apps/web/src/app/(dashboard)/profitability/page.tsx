@@ -5,9 +5,12 @@ import { Download, Search } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import { ChannelComparisonChart } from "@/components/charts/AnalyticsCharts";
+import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
+import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
 import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface ProfData {
+  available_channels: string[];
   summary: AnalyticsSnapshot["summary"];
   sku_profitability: SkuProfitabilityRow[];
   channel_profitability: ChannelProfitabilityRow[];
@@ -18,8 +21,10 @@ export default function ProfitabilityPage() {
   const [data, setData] = useState<ProfData | null>(null);
   const [query, setQuery] = useState("");
   const [onlyProblem, setOnlyProblem] = useState(false);
+  const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
+  const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
 
-  useEffect(() => { fetch("/api/analytics/profitability").then((r) => r.json()).then(setData); }, []);
+  useEffect(() => { fetch(`/api/analytics/profitability${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -46,6 +51,8 @@ export default function ProfitabilityPage() {
           </a>
         }
       />
+
+      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Ad Spend" value={formatINR(cac.total_ad_spend)} sublabel={`Attributed Rev ${formatINR(cac.attributed_revenue, true)}`} tone="brand" />
@@ -98,7 +105,7 @@ export default function ProfitabilityPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {filtered.map((sku) => (
-                <tr key={sku.sku} className="hover:bg-slate-50">
+                <tr key={sku.sku} onClick={() => setSelectedSku(sku)} className="cursor-pointer hover:bg-brand-50/50">
                   <td className="py-2.5 pr-3">
                     <div className="font-mono text-[11px] font-semibold text-slate-900">{sku.sku}</div>
                     <div className="text-[11px] text-slate-500">{sku.product_name}</div>
@@ -132,6 +139,7 @@ export default function ProfitabilityPage() {
           <span className="font-mono">Sum(SKU Net Sales) = {formatINR(data.sku_profitability.reduce((a, b) => a + b.net_sales, 0))}</span>
         </div>
       </SectionCard>
+      <SkuDetailDrawer sku={selectedSku} onClose={() => setSelectedSku(null)} />
     </div>
   );
 }
