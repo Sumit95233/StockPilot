@@ -1,12 +1,57 @@
 {
   "platform": "amazon",
-  "display_name": "Amazon India",
-  "status": "placeholder_pending_phase_2_sample_verification",
+  "display_name": "Amazon India (Seller Central)",
+  "status": "v1_draft_ready_for_pilot_verification",
   "templates": {
-    "orders": {},
-    "returns": {},
-    "settlements": {},
-    "ad_spend": {}
-  },
-  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+    "orders": {
+      "amazon-order-id": "order_id",
+      "order-item-id": "order_item_id",
+      "purchase-date": "order_date",
+      "sku": "sku",
+      "product-name": "product_name",
+      "quantity": "quantity",
+      "item-price": "gross_sales",
+      "item-promotion-discount": "seller_discount",
+      "item-tax": "tax_amount",
+      "shipping-price": "shipping_charged_to_customer",
+      "order-status": "status",
+      "payment-method": "payment_mode"
+    },
+    "returns": {
+      "return-id": "return_id",
+      "order-id": "order_id",
+      "return-date": "return_date",
+      "sku": "sku",
+      "return-type": "return_type",
+      "quantity": "quantity",
+      "refund-amount": "refund_amount",
+      "reverse-shipping-fee": "reverse_shipping_cost",
+      "disposition": "stock_condition",
+      "reason": "reason"
+    },
+    "settlements": {
+      "settlement-id": "settlement_id",
+      "posted-date": "settlement_date",
+      "order-id": "order_id",
+      "order-item-code": "order_item_id",
+      "principal": "gross_payment",
+      "commission": "marketplace_commission",
+      "fixed-closing-fee": "fixed_closing_fee",
+      "payment-fee": "collection_payment_fee",
+      "fba-fee": "fulfilment_fee",
+      "shipping-chargeback": "shipping_fee",
+      "refund": "refund_deduction",
+      "tcs": "tcs_tds_withholding",
+      "total-amount": "net_payout",
+      "utr": "utr_reference"
+    },
+    "ad_spend": {
+      "date": "spend_date",
+      "campaign-name": "campaign_name",
+      "advertised-sku": "sku",
+      "spend": "spend_amount",
+      "7-day-total-sales": "attributed_revenue",
+      "7-day-total-orders": "attributed_orders"
+    }
+  }
 }
