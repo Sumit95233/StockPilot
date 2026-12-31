@@ -1,12 +1,57 @@
 {
   "platform": "flipkart",
-  "display_name": "Flipkart",
-  "status": "placeholder_pending_phase_2_sample_verification",
+  "display_name": "Flipkart (Seller Hub)",
+  "status": "v1_draft_ready_for_pilot_verification",
   "templates": {
-    "orders": {},
-    "returns": {},
-    "settlements": {},
-    "ad_spend": {}
-  },
-  "notes": "Map raw export column headers to StockPilot canonical template headers in Phase 2."
+    "orders": {
+      "Order Id": "order_id",
+      "Order Item Id": "order_item_id",
+      "Order Date": "order_date",
+      "SKU": "sku",
+      "Product Title": "product_name",
+      "Quantity": "quantity",
+      "Sale Amount": "gross_sales",
+      "Discount": "seller_discount",
+      "Tax Amount": "tax_amount",
+      "Order State": "status",
+      "Payment Type": "payment_mode"
+    },
+    "returns": {
+      "Return ID": "return_id",
+      "Order ID": "order_id",
+      "Order Item ID": "order_item_id",
+      "Return Requested Date": "return_date",
+      "SKU": "sku",
+      "Return Type": "return_type",
+      "Quantity": "quantity",
+      "Refund Amount": "refund_amount",
+      "Reverse Shipping Fee": "reverse_shipping_cost",
+      "Item Condition": "stock_condition",
+      "Return Reason": "reason"
+    },
+    "settlements": {
+      "NEFT ID": "settlement_id",
+      "Settlement Date": "settlement_date",
+      "Order ID": "order_id",
+      "Order Item ID": "order_item_id",
+      "Order Value": "gross_payment",
+      "Commission Fee": "marketplace_commission",
+      "Fixed Fee": "fixed_closing_fee",
+      "Collection Fee": "collection_payment_fee",
+      "Pick and Pack Fee": "fulfilment_fee",
+      "Shipping Fee": "shipping_fee",
+      "Refund": "refund_deduction",
+      "TCS": "tcs_tds_withholding",
+      "Bank Settlement Value": "net_payout",
+      "UTR Number": "utr_reference"
+    },
+    "ad_spend": {
+      "Date": "spend_date",
+      "Campaign Name": "campaign_name",
+      "FSN/SKU": "sku",
+      "Ad Spend": "spend_amount",
+      "Revenue": "attributed_revenue",
+      "Units Sold": "attributed_orders"
+    }
+  }
 }
