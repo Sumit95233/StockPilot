@@ -7,6 +7,7 @@ import { buildDisputeTicket } from "@/lib/engine/disputes";
 import { formatChannel, formatINR } from "@/lib/format";
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { ReconStatusChart } from "@/components/charts/BreakdownCharts";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { KpiCard, LoadingState, PageHeader, ReconBadge, SectionCard } from "@/components/ui/primitives";
 
 const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
@@ -20,6 +21,7 @@ const TABS: { key: "ALL" | ReconStatus; label: string }[] = [
 ];
 
 export default function ReconciliationPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<{ available_channels: string[]; summary: ReconciliationSummary; rows: ReconciliationRow[] } | null>(null);
   const [workspaceName, setWorkspaceName] = useState("StockPilot Merchant");
   const [tab, setTab] = useState<"ALL" | ReconStatus>("ALL");
@@ -64,7 +66,7 @@ export default function ReconciliationPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Area 4 • Transaction & Reconciliation"
-        title="Fee & Bank Settlement Reconciliation"
+        title={t("Fees & Bank Payout Check", "Marketplace Fees & Bank Payout")}
         description="Expected marketplace fees vs settlement-charged fees, refund deductions, TCS/TDS cash-flow lines, and 1-click seller claim tickets."
         actions={
           <a href={`/api/reports/export?type=claims${buildFilterQuery(filter) ? "&" + buildFilterQuery(filter).slice(1) : ""}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
@@ -75,11 +77,21 @@ export default function ReconciliationPage() {
 
       <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
 
+      {s.total_overcharge_inr > 0 && (
+        <div className="rounded-xl border border-loss-200 bg-loss-50 px-4 py-3 text-xs text-loss-900">
+          <strong>{t("Recoverable Cash Alert:", "Wapas Milne Wala Paisa:")}</strong>{" "}
+          {t(
+            `Marketplaces overcharged ${formatINR(s.total_overcharge_inr)} across ${s.overcharged_count} order(s). Click "Claim Ticket" in the table below to copy a ready-to-send dispute message!`,
+            `Marketplaces ne ${s.overcharged_count} orders pe ${formatINR(s.total_overcharge_inr)} zyada kaate hain! Neeche "Claim Ticket" button dabao aur seedha support ko message bhej do.`,
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Total Overcharges" value={formatINR(s.total_overcharge_inr)} sublabel={`${s.overcharged_count} orders above tolerance`} tone="loss" />
-        <KpiCard label="Net Fee Variance" value={formatINR(s.net_fee_variance)} sublabel={`Charged ${formatINR(s.total_charged_fee, true)} vs Exp ${formatINR(s.total_expected_fee, true)}`} tone={s.net_fee_variance > 0 ? "loss" : "profit"} />
-        <KpiCard label="Pending Payout Gap" value={formatINR(s.pending_payout_inr)} sublabel={`${s.pending_settlement_count} orders past SLA`} tone="warn" />
-        <KpiCard label="Actual Bank Payout" value={formatINR(s.total_actual_payout)} sublabel={`TCS/TDS ${formatINR(s.total_tcs_tds)} (cash-flow)`} tone="brand" />
+        <KpiCard label={t("Total Overcharges", "Zyada Kati Fee")} helpKey="fee_variance" value={formatINR(s.total_overcharge_inr)} sublabel={`${s.overcharged_count} orders above tolerance`} tone="loss" />
+        <KpiCard label={t("Net Fee Variance", "Fee Ka Antar")} helpKey="fee_variance" value={formatINR(s.net_fee_variance)} sublabel={`Charged ${formatINR(s.total_charged_fee, true)} vs Exp ${formatINR(s.total_expected_fee, true)}`} tone={s.net_fee_variance > 0 ? "loss" : "profit"} />
+        <KpiCard label={t("Pending Payout Gap", "Atka Hua Paisa")} helpKey="pending_sla" value={formatINR(s.pending_payout_inr)} sublabel={`${s.pending_settlement_count} orders past SLA`} tone="warn" />
+        <KpiCard label={t("Actual Bank Payout", "Bank Mein Aaya Paisa")} helpKey="tcs_tds" value={formatINR(s.total_actual_payout)} sublabel={`TCS/TDS ${formatINR(s.total_tcs_tds)} (cash-flow)`} tone="brand" />
       </div>
 
       <SectionCard title="Reconciliation Status Distribution" subtitle="Count of orders/payouts by matching outcome">
@@ -155,6 +167,7 @@ export default function ReconciliationPage() {
                   </tr>
                 );
               })}
+              {filtered.length === 0 && <tr><td colSpan={9} className="py-8 text-center text-xs text-slate-500">{t("No records match your filter. Try clicking All.", "Is filter mein koi record nahi hai — All button dabao.")}</td></tr>}
             </tbody>
           </table>
         </div>
