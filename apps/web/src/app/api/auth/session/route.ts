@@ -5,6 +5,7 @@ import { verifyPassword } from "@/lib/auth/password";
 import { listPermissions, type WorkspaceRole } from "@/lib/auth/rbac";
 import { signSessionToken } from "@/lib/auth/session";
 import { DEMO_WORKSPACE_ID, getSql, isPostgresEnabled } from "@/lib/db/neon";
+import { recordMetric } from "@/lib/metrics";
 import { getWorkspaceStoreAsync } from "@/lib/store";
 
 const VALID_ROLES = new Set<WorkspaceRole>(["owner", "analyst", "viewer"]);
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const startedAt = performance.now();
   const body = await req.json().catch(() => null);
   const mode = String(body?.mode ?? (body?.password ? "credentials" : "demo_role"));
 
@@ -50,6 +52,7 @@ export async function POST(req: NextRequest) {
     `;
     const user = rows[0];
     if (!user || !verifyPassword(password, String(user.password_hash ?? ""))) {
+      recordMetric("auth.login", 1, { mode: "credentials", outcome: "invalid" });
       return apiError("INVALID_CREDENTIALS", "Invalid email or password.", 401);
     }
     const role = user.role as WorkspaceRole;
@@ -64,6 +67,8 @@ export async function POST(req: NextRequest) {
       },
       getSessionSecret(),
     );
+    recordMetric("auth.login", 1, { mode: "credentials", outcome: "success" });
+    recordMetric("auth.login.duration_ms", Math.round(performance.now() - startedAt), { mode: "credentials" });
     const res = NextResponse.json({
       authenticated: true,
       user_id: String(user.user_id),
@@ -101,6 +106,7 @@ export async function POST(req: NextRequest) {
     },
     getSessionSecret(),
   );
+  recordMetric("auth.login", 1, { mode: "demo_role", outcome: "success" });
   const res = NextResponse.json({
     authenticated: true,
     user_id: `demo-${role}`,

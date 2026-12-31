@@ -6,6 +6,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { listPermissions } from "@/lib/auth/rbac";
 import { signSessionToken } from "@/lib/auth/session";
 import { getSql, isPostgresEnabled } from "@/lib/db/neon";
+import { recordMetric } from "@/lib/metrics";
 import { getWorkspaceStoreAsync } from "@/lib/store";
 
 function isSecureCookie(): boolean {
@@ -13,6 +14,7 @@ function isSecureCookie(): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const startedAt = performance.now();
   if (!isPostgresEnabled()) {
     return apiError("DATABASE_REQUIRED", "PostgreSQL (DATABASE_URL) is required for creating real user accounts.", 503);
   }
@@ -32,6 +34,7 @@ export async function POST(req: NextRequest) {
   const sql = getSql();
   const existing = await sql`SELECT user_id FROM core.users WHERE LOWER(email) = ${email} LIMIT 1`;
   if (existing.length > 0) {
+    recordMetric("auth.register", 1, { outcome: "duplicate_email" });
     return apiError("EMAIL_EXISTS", "An account with this email already exists. Please sign in.", 409);
   }
 
@@ -55,9 +58,11 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const code = (err as { code?: string })?.code;
     if (code === "23505") {
-      return apiError("EMAIL_EXISTS", "An account with this email already exists. Please sign in.", 409);
+      recordMetric("auth.register", 1, { outcome: "duplicate_email" });
+    return apiError("EMAIL_EXISTS", "An account with this email already exists. Please sign in.", 409);
     }
     console.error("Registration failed:", err instanceof Error ? err.message : String(err));
+    recordMetric("auth.register", 1, { outcome: "error" });
     return apiError("REGISTER_FAILED", "Could not create account. Please try again.", 500);
   }
 
@@ -75,6 +80,9 @@ export async function POST(req: NextRequest) {
     },
     getSessionSecret(),
   );
+
+  recordMetric("auth.register", 1, { outcome: "success" });
+  recordMetric("auth.register.duration_ms", Math.round(performance.now() - startedAt), { outcome: "success" });
 
   const res = NextResponse.json({
     authenticated: true,

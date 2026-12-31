@@ -3,11 +3,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
 import { resolveRequestRole } from "@/lib/auth/guard";
 import { DEMO_WORKSPACE_ID } from "@/lib/db/neon";
+import { recordMetric } from "@/lib/metrics";
 import { refreshAnalyticsAsync } from "@/lib/store";
 
 async function runRefresh(workspaceId: string) {
   const t0 = Date.now();
   const s = await refreshAnalyticsAsync(workspaceId);
+  const durationMs = Date.now() - t0;
+  recordMetric("cron.refresh", 1, { outcome: "completed" });
+  recordMetric("cron.refresh.duration_ms", durationMs);
   return NextResponse.json({
     job_run_id: `job_${crypto.randomUUID().slice(0, 12)}`,
     job_type: "daily_refresh",

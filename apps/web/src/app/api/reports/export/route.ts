@@ -9,10 +9,13 @@ import {
   exportSkuProfitabilityCsv,
 } from "@/lib/exports";
 import { formatINR, formatPct } from "@/lib/format";
+import { recordMetric } from "@/lib/metrics";
 import { getWorkspaceStoreAsync } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get("type") ?? "executive";
+  const safeType = ["executive", "sku", "channel", "claims", "digest", "whatsapp", "backup"].includes(type) ? type : "executive";
+  recordMetric("export.generated", 1, { export_type: safeType });
   const ctx = resolveRequestRole(req);
   const store = await getWorkspaceStoreAsync(ctx.workspaceId);
   const query = parseSliceQuery(req.nextUrl.searchParams);

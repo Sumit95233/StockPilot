@@ -3,6 +3,7 @@ import type { TemplateType } from "@/types/stockpilot";
 import { requireWorkspaceAction, resolveRequestRole } from "@/lib/auth/guard";
 import { xlsxBufferToCsv } from "@/lib/engine/excel";
 import type { UploadSourceFormat } from "@/lib/engine/mapping";
+import { recordMetric } from "@/lib/metrics";
 import { getWorkspaceStoreAsync, processCsvUploadAsync } from "@/lib/store";
 
 const VALID_TYPES = new Set<TemplateType>(["orders", "returns", "settlements", "ad_spend", "sku_costs"]);
@@ -17,6 +18,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const guard = requireWorkspaceAction(req, "upload_files");
   if (!guard.ok) return guard.response;
+  const startedAt = performance.now();
   try {
     const contentType = req.headers.get("content-type") ?? "";
     let templateType = "";
@@ -82,6 +84,10 @@ export async function POST(req: NextRequest) {
       rawBinary,
       rawContentType,
     });
+    const outcome = result.duplicateFile ? "duplicate" : result.batch.status;
+    recordMetric("upload.processed", 1, { template_type: templateType, source_kind: sourceKind, outcome });
+    recordMetric("upload.rows_total", result.batch.total_rows, { template_type: templateType, source_kind: sourceKind });
+    recordMetric("upload.duration_ms", Math.round(performance.now() - startedAt), { source_kind: sourceKind });
     return NextResponse.json({
       batch: result.batch,
       duplicate_file: result.duplicateFile,
@@ -90,6 +96,7 @@ export async function POST(req: NextRequest) {
       summary: result.snapshot.summary,
     });
   } catch (err) {
+    recordMetric("upload.processed", 1, { outcome: "error" });
     return NextResponse.json(
       { error: { code: "UPLOAD_ERROR", message: err instanceof Error ? err.message : "Failed to process upload." } },
       { status: 500 },
