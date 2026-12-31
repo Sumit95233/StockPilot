@@ -4,12 +4,15 @@ import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import type { AnalyticsSnapshot, ChannelProfitabilityRow, DailyTrendRow, SkuProfitabilityRow } from "@/types/stockpilot";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
-import { TrendAreaChart } from "@/components/charts/AnalyticsCharts";
-import { ChannelRtoChart } from "@/components/charts/BreakdownCharts";
+import dynamic from "next/dynamic";
+
+const SalesChartSkel = () => <div className="h-64 w-full animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />;
+const TrendAreaChart = dynamic(() => import("@/components/charts/AnalyticsCharts").then((m) => m.TrendAreaChart), { ssr: false, loading: SalesChartSkel });
+const ChannelRtoChart = dynamic(() => import("@/components/charts/BreakdownCharts").then((m) => m.ChannelRtoChart), { ssr: false, loading: SalesChartSkel });
 import { FilterBar, buildFilterQuery, type FilterState } from "@/components/filters/FilterBar";
 import { SkuDetailDrawer } from "@/components/tables/SkuDetailDrawer";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
+import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 interface SalesData {
   config?: { rto_alert_pct: number };
@@ -27,7 +30,23 @@ export default function SalesPage() {
   const [data, setData] = useState<SalesData | null>(null);
   const [filter, setFilter] = useState<FilterState>({ channel: "all", from: "", to: "" });
   const [selectedSku, setSelectedSku] = useState<SkuProfitabilityRow | null>(null);
-  useEffect(() => { fetch(`/api/analytics/sales${buildFilterQuery(filter)}`).then((r) => r.json()).then(setData); }, [filter]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setLoadError(null);
+    fetch(`/api/analytics/sales${buildFilterQuery(filter)}`, { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setData)
+      .catch((err) => {
+        if (!ctrl.signal.aborted) setLoadError(err instanceof Error ? err.message : "Network error");
+      });
+    return () => ctrl.abort();
+  }, [filter, retryKey]);
+  if (loadError) return <ErrorState title={t("Could not load sales data", "Sales data load nahi ho paya")} body={`Error: ${loadError}`} onRetry={() => setRetryKey((k) => k + 1)} />;
   if (!data) return <LoadingState />;
 
   const s = data.summary;
@@ -47,7 +66,7 @@ export default function SalesPage() {
           </a>
         }
       />
-      <FilterBar value={filter} channels={data.available_channels ?? []} onChange={setFilter} />
+      <FilterBar value={filter} channels={data.available_channels ?? []} anchorDate={data.period_end || undefined} onChange={setFilter} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Orders" value={String(s.total_orders)} sublabel={`${totalPrepaid} Prepaid • ${totalCod} COD`} tone="brand" />
         <KpiCard label={t("Gross Sales", "Kul Order Value")} helpKey="gross_sales" value={formatINR(s.gross_sales)} sublabel={`AOV ${formatINR(s.aov)}`} />
