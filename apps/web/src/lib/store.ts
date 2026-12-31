@@ -13,6 +13,7 @@ import type {
   WorkspaceConfig,
 } from "@/types/stockpilot";
 import { parseCsv, sha256Hex } from "./engine/csv";
+import { mapRowsToCanonical, type UploadSourceFormat } from "./engine/mapping";
 import { computeAnalytics } from "./engine/profitability";
 import { validateUploadRows } from "./engine/validation";
 
@@ -157,11 +158,14 @@ export function processCsvUpload(params: {
   templateType: TemplateType;
   filename: string;
   csvText: string;
-}): { batch: UploadBatch; duplicateFile: boolean; snapshot: AnalyticsSnapshot } {
+  sourceFormat?: UploadSourceFormat | "auto";
+}): { batch: UploadBatch; duplicateFile: boolean; detectedFormat: UploadSourceFormat; snapshot: AnalyticsSnapshot } {
   const state = getStore();
   const checksum = sha256Hex(params.csvText);
   const uploadId = `upl-${crypto.randomUUID().slice(0, 8)}`;
-  const { headers, rows } = parseCsv(params.csvText);
+  const parsed = parseCsv(params.csvText);
+  const mapped = mapRowsToCanonical({ headers: parsed.headers, rows: parsed.rows, templateType: params.templateType, sourceFormat: params.sourceFormat ?? "auto" });
+  const { headers, rows } = mapped;
 
   const duplicateFile = state.seen_file_checksums.includes(checksum);
   if (duplicateFile) {
@@ -193,7 +197,7 @@ export function processCsvUpload(params: {
     };
     state.uploads.unshift(batch);
     persist(state);
-    return { batch, duplicateFile: true, snapshot: state.snapshot };
+    return { batch, duplicateFile: true, detectedFormat: mapped.detectedFormat, snapshot: state.snapshot };
   }
 
   const existingKeys = new Set(state[params.templateType].map((r) => r.idempotency_key));
@@ -218,7 +222,7 @@ export function processCsvUpload(params: {
   state.config.updated_at = new Date().toISOString();
   state.snapshot = recompute(state);
   persist(state);
-  return { batch, duplicateFile: false, snapshot: state.snapshot };
+  return { batch, duplicateFile: false, detectedFormat: mapped.detectedFormat, snapshot: state.snapshot };
 }
 
 export function updateConfig(patch: Partial<WorkspaceConfig>): StoreState {

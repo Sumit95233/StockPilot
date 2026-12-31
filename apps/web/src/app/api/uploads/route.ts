@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { TemplateType } from "@/types/stockpilot";
+import type { UploadSourceFormat } from "@/lib/engine/mapping";
 import { getStore, processCsvUpload } from "@/lib/store";
 
 const VALID_TYPES = new Set<TemplateType>(["orders", "returns", "settlements", "ad_spend", "sku_costs"]);
@@ -15,10 +16,12 @@ export async function POST(req: NextRequest) {
     let templateType = "";
     let filename = "upload.csv";
     let csvText = "";
+    let sourceFormat: UploadSourceFormat | "auto" = "auto";
 
     if (contentType.includes("multipart/form-data")) {
       const form = await req.formData();
       templateType = String(form.get("template_type") ?? "");
+      sourceFormat = (String(form.get("source_format") ?? "auto") as UploadSourceFormat | "auto");
       const file = form.get("file");
       if (!(file instanceof File)) {
         return NextResponse.json({ error: { code: "MISSING_FILE", message: "Attach a CSV file." } }, { status: 400 });
@@ -31,6 +34,7 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       templateType = String(body.template_type ?? "");
+      sourceFormat = (String(body.source_format ?? "auto") as UploadSourceFormat | "auto");
       filename = String(body.filename ?? "upload.csv");
       csvText = String(body.csv_text ?? "");
     }
@@ -49,10 +53,12 @@ export async function POST(req: NextRequest) {
       templateType: templateType as TemplateType,
       filename,
       csvText,
+      sourceFormat,
     });
     return NextResponse.json({
       batch: result.batch,
       duplicate_file: result.duplicateFile,
+      detected_format: result.detectedFormat,
       summary: result.snapshot.summary,
     });
   } catch (err) {
