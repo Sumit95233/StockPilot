@@ -18,3 +18,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Five standard CSV upload templates (`orders`, `returns`, `settlements`, `ad_spend`, `sku_costs`) and channel mapping specs.
 - Complete directory scaffolding (documentation-only, no application code yet) for `apps/web`, `services/data-engine`, `services/workers`, `database`, `tests`, `infra`, and `scripts`.
 - Lightweight GitHub Actions check validating JSON schemas, CSV templates, and repo hygiene.
+
+### Added (Wave 1–2 — Working MVP Modular Monolith)
+- PostgreSQL 3-zone migrations (`0001_init_zones.sql`, `0002_rls_and_indexes.sql`) + synthetic demo seed (`001_demo_workspace.sql`).
+- Python exact `Decimal` data engine (`services/data-engine/`) with 9/9 golden tests + channel mapping, edge-case, 500-row idempotency & worker tests.
+- Background workers: `run_refresh.py`, `evaluate_alerts.py`, `weekly_digest.py`.
+- Synthetic Indian D2C dataset (`Kaveri Craft D2C`, 56 orders across Amazon/Flipkart/Myntra/Shopify) with verified 100% Python == TypeScript parity.
+- Next.js 15 + TypeScript + Tailwind + Recharts web app with 10 interactive pages, 14 API routes, drag-and-drop CSV upload, auto-channel mapping, inline error inspector, live channel/date `FilterBar`, `SkuDetailDrawer`, Order/UTR search, security headers, `vercel.json`, and live 7-point First-Release Readiness panel.
