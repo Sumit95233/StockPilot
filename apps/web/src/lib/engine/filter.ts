@@ -1,6 +1,7 @@
 import type { AnalyticsSnapshot, ChannelType, WorkspaceConfig } from "@/types/stockpilot";
+import { DEMO_WORKSPACE_ID } from "../db/neon";
+import { getWorkspaceStoreAsync } from "../store";
 import { computeAnalytics } from "./profitability";
-import { getStore } from "../store";
 
 export interface SliceQuery {
   channel: string | null;
@@ -16,12 +17,12 @@ export function parseSliceQuery(searchParams: URLSearchParams): SliceQuery {
   return { channel, from, to };
 }
 
-export function getFilteredSnapshot(query: SliceQuery): {
+export async function getFilteredSnapshotAsync(workspaceId: string, query: SliceQuery): Promise<{
   config: WorkspaceConfig;
   snapshot: AnalyticsSnapshot;
   available_channels: ChannelType[];
-} {
-  const s = getStore();
+}> {
+  const s = await getWorkspaceStoreAsync(workspaceId || DEMO_WORKSPACE_ID);
   const available = [...new Set(s.orders.map((o) => o.channel))].sort() as ChannelType[];
   if (!query.channel && !query.from && !query.to) {
     return { config: s.config, snapshot: s.snapshot, available_channels: available };

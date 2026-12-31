@@ -14,7 +14,8 @@ export async function storePrivateBlob(pathname: string, content: string, conten
       allowOverwrite: true,
     });
     return res.pathname;
-  } catch {
+  } catch (err) {
+    console.error("storePrivateBlob failed:", err instanceof Error ? err.message : String(err));
     // Non-fatal fallback so uploads succeed even if blob endpoint temporarily fails
     return null;
   }
