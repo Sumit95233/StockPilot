@@ -102,6 +102,11 @@ export function FilterBar({
         />
       </div>
       {active && (
+        <span className="rounded-md bg-brand-50 px-2 py-1 text-[10px] font-semibold text-brand-700">
+          {t("Showing:", "Abhi dikh raha:")} {value.channel === "all" ? t("All", "Sab") : formatChannel(value.channel)}{value.from ? ` • ${value.from}` : ""}{value.to ? ` → ${value.to}` : ""}
+        </span>
+      )}
+      {active && (
         <button
           type="button"
           onClick={() => onChange({ channel: "all", from: "", to: "" })}
