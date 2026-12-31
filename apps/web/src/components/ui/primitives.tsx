@@ -87,9 +87,9 @@ export function KpiCard({
   return (
     <div className={`overflow-hidden rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <span className="min-w-0 text-xs font-medium text-slate-500">{label}</span>
         {badge && (
-          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 sm:inline-flex">
+          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 xl:inline-flex">
             {badge}
           </span>
         )}
