@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed (Wave 16 — Recharts v3 Migration, Upload Dropzone Polish & Live Auth Sync)
+- Upgraded **`recharts` `2.15.4` → `3.11.3`** (superseding Dependabot PR `#10` cleanly) with Recharts v3–compatible typed `Tooltip` formatters via safe `toNum()` coercion across `AnalyticsCharts.tsx` and `BreakdownCharts.tsx`.
+- Polished **`/uploads`**: compact 1-line 3-step guide strip (brings dropzone above the fold), removable selected-file chip with size indicator, typed `ok`/`warn`/`err` status banners, and `name` attributes on all controls.
+- Polished **`/login`** and **`/welcome`**: wired `emitDataChanged()` on Sign In / Sign Up / Demo Role switch / Sign Out so `AppShell` header and alert badge sync instantly, added `name` attributes to auth fields, and raised contrast/hover restraint on `/welcome`.
+- Added 3 Wave 16 regression tests (`apps/web/src/lib/engine/tests/wave16.test.mjs`, **47/47** web tests passing).
+
 ### Changed (Wave 15 — Effortless Distillation, True Simple View, Skeleton UX & Live Event Sync)
 - **Distilled Sidebar & Chrome (`AppShell.tsx`):** Slimmed navigation from 14 overflowing items to **11 zero-clip items** (every link visible on 720px laptops), placed `Help` and `Account` neatly in the sidebar footer (removing the redundant floating bottom-right button), and moved the Product Overview Tour link into `/help`.
 - **Eliminated Per-Route Fetch Waterfalls (`events.ts`, `AppShell.tsx`):** Metadata fetches (`/api/workspaces`, `/api/alerts`, `/api/auth/session`) now run **once on mount** instead of re-fetching on every route click, staying fresh via the `stockpilot:data-changed` event bus triggered on uploads, demo reloads, alert acks, refreshes, and settings saves.

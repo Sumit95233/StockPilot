@@ -17,6 +17,8 @@ import { formatChannel, formatINR, formatINRTick } from "@/lib/format";
 
 const axisStyle = { fontSize: 11, fill: "#64748B" };
 
+const toNum = (v: unknown): number => (typeof v === "number" ? v : Number(v ?? 0));
+
 export function ChannelRtoChart({
   rows,
   thresholdPct = 20,
@@ -37,7 +39,7 @@ export function ChannelRtoChart({
           <XAxis dataKey="channel" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
           <YAxis tick={axisStyle} tickFormatter={(v) => `${v}%`} axisLine={false} tickLine={false} />
           <ReferenceLine y={thresholdPct} stroke="#DC2626" strokeDasharray="4 4" label={{ value: `Alert ${thresholdPct}%`, position: "insideTopRight", fill: "#DC2626", fontSize: 10 }} />
-          <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`, "RTO Rate"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Tooltip formatter={(v) => [`${toNum(v).toFixed(1)}%`, "RTO Rate"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
           <Bar dataKey="rto" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.channel} fill={d.rto > thresholdPct ? "#DC2626" : "#059669"} />
@@ -66,7 +68,7 @@ export function ReconStatusChart({ summary }: { summary: ReconciliationSummary }
           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
           <XAxis dataKey="name" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
           <YAxis tick={axisStyle} allowDecimals={false} axisLine={false} tickLine={false} />
-          <Tooltip formatter={(v: number) => [v, "Records"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Tooltip formatter={(v) => [toNum(v), "Records"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
           <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.name} fill={d.color} />
@@ -92,7 +94,7 @@ export function SkuCm3DivergingChart({ rows }: { rows: SkuProfitabilityRow[] }) 
           <XAxis type="number" tick={axisStyle} tickFormatter={formatINRTick} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
           <YAxis type="category" dataKey="sku" width={104} tick={{ fontSize: 10, fill: "#334155" }} axisLine={false} tickLine={false} />
           <ReferenceLine x={0} stroke="#64748B" />
-          <Tooltip formatter={(v: number) => [formatINR(v), "CM3 Contribution"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Tooltip formatter={(v) => [formatINR(toNum(v)), "CM3 Contribution"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
           <Bar dataKey="cm3" radius={[0, 4, 4, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.sku} fill={d.cm3 < 0 ? "#DC2626" : "#059669"} />
@@ -117,7 +119,7 @@ export function SimulatorBridgeChart({
           <XAxis dataKey="name" tick={axisStyle} axisLine={{ stroke: "#E2E8F0" }} tickLine={false} />
           <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
-          <Tooltip formatter={(v: number) => [formatINR(v), "Impact"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
+          <Tooltip formatter={(v) => [formatINR(toNum(v)), "Impact"]} contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }} />
           <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.name} fill={d.color} />
