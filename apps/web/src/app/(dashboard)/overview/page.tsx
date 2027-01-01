@@ -367,7 +367,7 @@ export default function OverviewPage() {
         </SectionCard>
 
         <SectionCard
-          className="xl:col-span-3"
+          className={simpleView ? "xl:col-span-3" : "xl:col-span-2"}
           title={simpleView ? t("Top 3 Priority Fixes", "Pehle Ye 3 Cheezein Theek Karo") : t("Top Priority Leakage", "Top Priority Leakage")}
           subtitle={t("Ranked by ₹ impact × urgency", "Sabse bade ₹ nuksan se shuru")}
           action={<Link href="/leakage" className="text-xs font-medium text-brand-700 hover:underline">{t("View all", "Sab dekho")}</Link>}
