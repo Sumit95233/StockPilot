@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Database, LogOut, ShieldCheck, UserPlus, KeyRound } from "lucide-react";
+import { emitDataChanged } from "@/lib/events";
 import { PageHeader, SectionCard } from "@/components/ui/primitives";
 
 type AuthTab = "signin" | "signup" | "demo";
@@ -76,6 +77,7 @@ export default function LoginPage() {
         return;
       }
       setCurrent(data);
+      emitDataChanged();
       setNotice(`Signed in to ${data.workspace_name ?? "your workspace"}.`);
       router.push("/overview");
       router.refresh();
@@ -108,6 +110,7 @@ export default function LoginPage() {
         return;
       }
       setCurrent(data);
+      emitDataChanged();
       setNotice(`Workspace "${data.workspace_name}" created. Redirecting...`);
       router.push("/overview");
       router.refresh();
@@ -135,6 +138,7 @@ export default function LoginPage() {
         return;
       }
       setCurrent(data);
+      emitDataChanged();
       router.push("/overview");
       router.refresh();
     } catch {
@@ -151,6 +155,7 @@ export default function LoginPage() {
     try {
       await fetch("/api/auth/session", { method: "DELETE" });
       await refreshSession();
+      emitDataChanged();
       setNotice("Signed out. Returned to public Kaveri Craft D2C (Demo) preview.");
       router.refresh();
     } finally {
@@ -224,6 +229,7 @@ export default function LoginPage() {
               <label htmlFor="signin-email" className="mb-1 block text-xs font-medium text-slate-700">Work Email</label>
               <input
                 id="signin-email"
+                name="email"
                 type="email"
                 autoComplete="email"
                 value={signInEmail}
@@ -237,6 +243,7 @@ export default function LoginPage() {
               <label htmlFor="signin-password" className="mb-1 block text-xs font-medium text-slate-700">Password</label>
               <input
                 id="signin-password"
+                name="password"
                 type="password"
                 autoComplete="current-password"
                 value={signInPassword}
@@ -269,6 +276,7 @@ export default function LoginPage() {
                 <label htmlFor="signup-name" className="mb-1 block text-xs font-medium text-slate-700">Full Name</label>
                 <input
                   id="signup-name"
+                  name="full_name"
                   type="text"
                   autoComplete="name"
                   value={fullName}
@@ -282,6 +290,7 @@ export default function LoginPage() {
                 <label htmlFor="signup-workspace" className="mb-1 block text-xs font-medium text-slate-700">Business / Store Name</label>
                 <input
                   id="signup-workspace"
+                  name="workspace_name"
                   type="text"
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
@@ -295,6 +304,7 @@ export default function LoginPage() {
               <label htmlFor="signup-email" className="mb-1 block text-xs font-medium text-slate-700">Work Email</label>
               <input
                 id="signup-email"
+                name="signup_email"
                 type="email"
                 autoComplete="email"
                 value={signUpEmail}
@@ -308,6 +318,7 @@ export default function LoginPage() {
               <label htmlFor="signup-password" className="mb-1 block text-xs font-medium text-slate-700">Password</label>
               <input
                 id="signup-password"
+                name="signup_password"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
@@ -340,6 +351,7 @@ export default function LoginPage() {
               <label htmlFor="demo-email" className="mb-1 block text-xs font-medium text-slate-700">Preview Email</label>
               <input
                 id="demo-email"
+                name="demo_email"
                 type="email"
                 value={demoEmail}
                 onChange={(e) => setDemoEmail(e.target.value)}
