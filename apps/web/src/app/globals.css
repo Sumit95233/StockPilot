@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    caret-color: #1D4ED8;
   }
   html, body {
     background-color: #F6F7F9;
@@ -13,8 +14,15 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
-  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 2px solid #2563EB;
+  ::selection {
+    background-color: #DBEAFE;
+    color: #172554;
+  }
+  a {
+    text-underline-offset: 2px;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #1D4ED8;
     outline-offset: 2px;
   }
 }

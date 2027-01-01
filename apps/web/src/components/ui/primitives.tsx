@@ -14,15 +14,15 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div className="mb-5 flex flex-col gap-3 border-b border-slate-200 pb-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-600">{eyebrow}</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-brand-700">{eyebrow}</p>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-600">{description}</p>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{actions}</div>}
     </div>
   );
 }
@@ -41,12 +41,12 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white shadow-card ${className}`}>
+    <section className={`rounded-xl border border-slate-200/90 bg-white shadow-card ${className}`}>
       {(title || action) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
           <div>
             {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
-            {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-slate-600">{subtitle}</p>}
           </div>
           {action}
         </div>
@@ -81,18 +81,22 @@ export function KpiCard({
     brand: "text-brand-700",
   }[tone];
 
-  const toneBorder = {
-    default: "border-t-slate-300",
-    profit: "border-t-profit-600",
-    loss: "border-t-loss-600",
-    warn: "border-t-warn-600",
-    brand: "border-t-brand-600",
+  const toneDot = {
+    default: "bg-slate-300",
+    profit: "bg-emerald-700",
+    loss: "bg-red-700",
+    warn: "bg-amber-700",
+    brand: "bg-brand-600",
   }[tone];
 
   return (
-    <div className={`relative rounded-xl border border-slate-200 border-t-2 ${toneBorder} bg-white p-3.5 shadow-card sm:p-4`}>
+    <div className="relative rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-card transition-colors duration-150 hover:border-slate-300 sm:p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500"><span className="truncate">{label}</span>{helpKey && <HelpTip termKey={helpKey} preferTop={helpTop} />}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-slate-600">
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${toneDot}`} aria-hidden="true" />
+          <span className="truncate">{label}</span>
+          {helpKey && <HelpTip termKey={helpKey} preferTop={helpTop} />}
+        </span>
         {badge && (
           <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 xl:inline-flex">
             {badge}
@@ -102,7 +106,7 @@ export function KpiCard({
       <div className={`mt-2 whitespace-nowrap font-mono text-lg font-semibold tracking-tight tabular-nums sm:text-xl ${toneText}`}>
         {value}
       </div>
-      {sublabel && <p className="mt-1 text-xs text-slate-500">{sublabel}</p>}
+      {sublabel && <p className="mt-1 text-xs leading-snug text-slate-600">{sublabel}</p>}
     </div>
   );
 }
@@ -140,9 +144,26 @@ export function ReconBadge({ status }: { status: ReconStatus }) {
 
 export function LoadingState({ label = "Loading analytics snapshot..." }: { label?: string }) {
   return (
-    <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-brand-600" />
-      <p className="text-sm text-slate-500">{label}</p>
+    <div role="status" aria-live="polite" aria-label={label} className="space-y-5">
+      <div className="space-y-2 border-b border-slate-200 pb-4">
+        <div className="h-3 w-36 animate-pulse rounded bg-slate-200/80" />
+        <div className="h-7 w-64 animate-pulse rounded-md bg-slate-200/80" />
+        <div className="h-4 w-96 max-w-full animate-pulse rounded bg-slate-100" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="space-y-2.5 rounded-xl border border-slate-200/80 bg-white p-4">
+            <div className="h-3 w-24 animate-pulse rounded bg-slate-200/70" />
+            <div className="h-6 w-28 animate-pulse rounded bg-slate-200/90" />
+            <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200/80 bg-white" />
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200/80 bg-white" />
+      </div>
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -151,7 +172,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-slate-500">{body}</p>
+      <p className="mt-1 max-w-md text-xs text-slate-600">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
