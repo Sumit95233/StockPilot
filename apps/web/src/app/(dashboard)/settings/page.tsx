@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleDashed, Download, Save, ShieldCheck } from "lucide-react";
 import type { WorkspaceConfig } from "@/types/stockpilot";
+import { emitDataChanged } from "@/lib/events";
 import { ErrorState, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
 export default function SettingsPage() {
@@ -50,6 +51,7 @@ export default function SettingsPage() {
     });
     const d = await res.json();
     setCfg(d.config);
+    emitDataChanged();
     setSaved(true);
   }
 

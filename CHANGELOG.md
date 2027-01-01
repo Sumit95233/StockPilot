@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed (Wave 15 — Effortless Distillation, True Simple View, Skeleton UX & Live Event Sync)
+- **Distilled Sidebar & Chrome (`AppShell.tsx`):** Slimmed navigation from 14 overflowing items to **11 zero-clip items** (every link visible on 720px laptops), placed `Help` and `Account` neatly in the sidebar footer (removing the redundant floating bottom-right button), and moved the Product Overview Tour link into `/help`.
+- **Eliminated Per-Route Fetch Waterfalls (`events.ts`, `AppShell.tsx`):** Metadata fetches (`/api/workspaces`, `/api/alerts`, `/api/auth/session`) now run **once on mount** instead of re-fetching on every route click, staying fresh via the `stockpilot:data-changed` event bus triggered on uploads, demo reloads, alert acks, refreshes, and settings saves.
+- **True Progressive `Simple View` (`/overview`):** `Simple View` now shows only the 4 essentials — **3-Second Business Story**, **Health Score**, **Channel Snapshot**, and **Top 3 Priority Fixes** with direct `Fix →` links — hiding the 8 KPIs and 3 charts until toggled. Also tightened `PageHeader` actions into 1 row, fixed `CM1` KPI label truncation and `(−₹...)` wrapping, replaced `window.location.reload()` demo reload with instant SPA refresh, and used WCAG AA `bg-emerald-700`/`bg-amber-700`/`bg-red-700` Health bars.
+- **Visual Craft & Restraint (`primitives.tsx`, `globals.css`, `FilterBar.tsx`):** Replaced `KpiCard` one-sided `border-t-2` stripes with crisp hairline borders + subtle semantic dots, replaced centered `LoadingState` spinner with **layout-matched shimmering skeletons**, aligned `FilterBar` cleanly on one desktop line, and themed `::selection`, `caret-color`, and `text-underline-offset`.
+- **Single-Pass Counts & Flatter Surfaces:** Combined 3 redundant SKU `.filter()` calls into one `useMemo` on `/profitability` with a crisp 3-chip formula legend, flattened nested `Channel Mix` cards on `/sales` into `divide-y` rows, added live count badges to every status tab on `/reconciliation`, and extracted shared `resolveLeakageAction()` (`alerts-ui.ts`) for `/overview` and `/leakage`.
+- Added 4 Wave 15 regression tests (`apps/web/src/lib/engine/tests/wave15.test.mjs`, **44/44** web tests passing).
+
 ### Fixed (Wave 14 — Zero-Issue Form Hygiene, Negative INR Chart Ticks & Full-App Resilience)
 - Added **`formatINRTick()`** in `apps/web/src/lib/format.ts` and wired it across `AnalyticsCharts.tsx` and `BreakdownCharts.tsx` so negative rupee chart ticks render cleanly as `-₹6k` / `-₹9k` instead of `₹-6k` (and never `-₹0k`).
 - Added stable **`id` and `name` attributes** on all 15 previously unnamed form controls (`FilterBar` with `React.useId()`, `CommandPalette`, `/profitability`, `/reconciliation`, `/simulator` checkbox + 5 sliders, `/insights`, `/leakage`, and `/help`), eliminating browser DevTools form-field issues.

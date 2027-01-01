@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Check, Copy, Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
 import type { TemplateType, UploadBatch } from "@/types/stockpilot";
+import { emitDataChanged } from "@/lib/events";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ErrorState, LoadingState, PageHeader, SectionCard } from "@/components/ui/primitives";
 
@@ -93,6 +94,7 @@ export default function UploadsPage() {
       } else {
         setFeedback(`Processed ${d.batch.filename} (${String(d.source_kind ?? "csv").toUpperCase()} • format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
       }
+      emitDataChanged();
       setFile(null);
       setPreviewLines([]);
       await load();
@@ -105,6 +107,7 @@ export default function UploadsPage() {
     setBusy(true);
     try {
       await fetch("/api/workspaces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      emitDataChanged();
       setFeedback(action === "load_demo" ? "Synthetic Indian D2C demo dataset reloaded." : "Workspace cleared. Ready for fresh CSV uploads.");
       await load();
     } finally {
