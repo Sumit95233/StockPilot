@@ -16,7 +16,8 @@ test("Wave 8: CA printable report includes Health Score, Recon Audit, and SKU Ec
 
 test("Wave 8: Leakage Explorer exposes search, open-only toggle, and deep-link CTAs", () => {
   const src = fs.readFileSync(path.join(repoRoot, "apps/web/src/app/(dashboard)/leakage/page.tsx"), "utf8");
-  assert.ok(src.includes("Raise Claim Ticket"));
+  const resolver = fs.readFileSync(path.join(repoRoot, "apps/web/src/lib/alerts-ui.ts"), "utf8");
+  assert.ok(src.includes("resolveLeakageAction") && resolver.includes("Raise Claim Ticket"));
   assert.ok(src.includes("Show Open Only"));
   assert.ok(src.includes("Search SKU / reason..."));
 });
