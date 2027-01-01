@@ -50,10 +50,10 @@ export function FilterBar({
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-card">
-      <div className="flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-600">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-card">
+      <div className="flex items-center gap-1.5 pr-0.5 text-xs font-medium text-slate-600">
         <Filter className="h-3.5 w-3.5 text-brand-600" />
-        {t("Filter:", "Dekhein:")}
+        <span className="hidden sm:inline">{t("Filter:", "Dekhein:")}</span>
       </div>
       <select
         id={`${baseId}-channel`}
@@ -61,7 +61,7 @@ export function FilterBar({
         aria-label="Filter by channel"
         value={value.channel}
         onChange={(e) => onChange({ ...value, channel: e.target.value })}
-        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand-600"
+        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-brand-600"
       >
         <option value="all">{t("All Channels", "Saare Channels")}</option>
         {channels.map((ch) => (
@@ -87,7 +87,7 @@ export function FilterBar({
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1 xl:ml-auto">
         <input
           id={`${baseId}-from`}
           name="from_date"
@@ -95,9 +95,9 @@ export function FilterBar({
           aria-label="From date"
           value={value.from}
           onChange={(e) => onChange({ ...value, from: e.target.value })}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
+          className="w-[126px] rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 outline-none focus:border-brand-600"
         />
-        <span className="text-xs text-slate-600">to</span>
+        <span className="text-[11px] text-slate-600">–</span>
         <input
           id={`${baseId}-to`}
           name="to_date"
@@ -105,22 +105,22 @@ export function FilterBar({
           aria-label="To date"
           value={value.to}
           onChange={(e) => onChange({ ...value, to: e.target.value })}
-          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-600"
+          className="w-[126px] rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 outline-none focus:border-brand-600"
         />
       </div>
       {active && (
-        <span className="rounded-md bg-brand-50 px-2 py-1 text-[10px] font-semibold text-brand-700">
-          {t("Showing:", "Abhi dikh raha:")} {value.channel === "all" ? t("All", "Sab") : formatChannel(value.channel)}{value.from ? ` • ${value.from}` : ""}{value.to ? ` → ${value.to}` : ""}
-        </span>
-      )}
-      {active && (
-        <button
-          type="button"
-          onClick={() => onChange({ channel: "all", from: "", to: "" })}
-          className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        >
-          <X className="h-3 w-3" /> {t("Reset", "Hatao")}
-        </button>
+        <div className="flex w-full items-center justify-between gap-2 border-t border-slate-100 pt-1.5 sm:w-auto sm:border-0 sm:pt-0">
+          <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
+            {t("Showing:", "Abhi dikh raha:")} {value.channel === "all" ? t("All", "Sab") : formatChannel(value.channel)}{value.from ? ` • ${value.from}` : ""}{value.to ? ` → ${value.to}` : ""}
+          </span>
+          <button
+            type="button"
+            onClick={() => onChange({ channel: "all", from: "", to: "" })}
+            className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          >
+            <X className="h-3 w-3" /> {t("Reset", "Hatao")}
+          </button>
+        </div>
       )}
     </div>
   );
