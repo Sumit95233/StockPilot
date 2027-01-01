@@ -56,6 +56,16 @@ export default function ReconciliationPage() {
     }).catch(() => undefined);
   }, []);
 
+  const tabCounts = useMemo(() => {
+    const map: Record<string, number> = { ALL: 0 };
+    if (!data) return map;
+    map.ALL = data.rows.length;
+    for (const r of data.rows) {
+      map[r.status] = (map[r.status] ?? 0) + 1;
+    }
+    return map;
+  }, [data]);
+
   const filtered = useMemo(() => {
     if (!data) return [];
     const q = search.trim().toLowerCase();
@@ -130,7 +140,7 @@ export default function ReconciliationPage() {
                   tab === t.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {t.label}
+                {t.label} <span className={tab === t.key ? "text-slate-300" : "text-slate-600"}>({tabCounts[t.key] ?? 0})</span>
               </button>
             ))}
           </div>

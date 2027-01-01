@@ -4,17 +4,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import type { LeakageException } from "@/types/stockpilot";
+import { resolveLeakageAction } from "@/lib/alerts-ui";
+import { emitDataChanged } from "@/lib/events";
 import { formatChannel, formatINR, formatPct } from "@/lib/format";
 import type { RtoRiskSummary } from "@/lib/engine/rto-risk";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ErrorState, KpiCard, LoadingState, PageHeader, SectionCard, SeverityBadge } from "@/components/ui/primitives";
-
-function resolveActionLink(code: string): { href: string; label: string } {
-  if (/FEE|SETTLEMENT|REFUND_MISMATCH|ORPHAN/.test(code)) return { href: "/reconciliation", label: "Raise Claim Ticket" };
-  if (/COGS|UNMATCHED/.test(code)) return { href: "/uploads", label: "Upload SKU Costs" };
-  if (/SKU|MARGIN/.test(code)) return { href: "/profitability", label: "Inspect SKU" };
-  return { href: "/simulator", label: "Simulate Fix" };
-}
 
 export default function LeakagePage() {
   const { t } = useLanguage();
@@ -56,6 +51,7 @@ export default function LeakagePage() {
     });
     const d = await res.json();
     setExceptions(d.alerts);
+    emitDataChanged();
   }
 
   const visible = useMemo(() => {
@@ -157,7 +153,7 @@ export default function LeakagePage() {
       >
         <div className="space-y-3">
           {visible.map((ex) => {
-            const action = resolveActionLink(ex.code);
+            const action = resolveLeakageAction(ex.code);
             return (
               <div key={ex.id} className={`rounded-xl border p-4 transition ${ex.acknowledged ? "border-slate-200 bg-slate-50 opacity-70" : "border-slate-200 bg-white"}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">

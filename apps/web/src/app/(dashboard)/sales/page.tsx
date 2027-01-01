@@ -117,21 +117,21 @@ export default function SalesPage() {
         </SectionCard>
 
         <SectionCard title={t("Channel Mix & COD Share", "Channel Hisaab & COD %")} subtitle="Payment behaviour across marketplaces">
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-100">
             {data.channel_profitability.map((c) => {
               const share = ((c.gross_sales / (s.gross_sales || 1)) * 100);
               const codPct = (c.cod_orders / (c.total_orders || 1)) * 100;
               return (
-                <div key={c.channel} className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                <div key={c.channel} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-900">
                     <span>{formatChannel(c.channel)}</span>
-                    <span className="font-mono">{formatINR(c.gross_sales, true)}</span>
+                    <span className="font-mono tabular-nums">{formatINR(c.gross_sales, true)}</span>
                   </div>
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200">
-                    <div className="h-1.5 rounded-full bg-brand-600" style={{ width: `${Math.min(100, share)}%` }} />
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.min(100, share)}%` }} />
                   </div>
-                  <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
-                    <span>{share.toFixed(1)}% share • {c.total_orders} orders</span>
+                  <div className="mt-1.5 flex justify-between text-[11px] text-slate-600">
+                    <span>{share.toFixed(1)}% share · {c.total_orders} orders</span>
                     <span>COD {codPct.toFixed(0)}%</span>
                   </div>
                 </div>

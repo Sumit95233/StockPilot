@@ -56,6 +56,18 @@ export default function ProfitabilityPage() {
     else { setSortBy(col); setSortDir(col === "cm3" ? "asc" : "desc"); }
   };
 
+  const counts = useMemo(() => {
+    const c = { all: 0, profit: 0, loss: 0, missing: 0 };
+    if (!data) return c;
+    c.all = data.sku_profitability.length;
+    for (const x of data.sku_profitability) {
+      if (x.data_quality_flags.includes("UNMATCHED_SKU")) c.missing += 1;
+      else if (x.cm3 !== null && x.cm3 >= 0) c.profit += 1;
+      else if (x.cm3 !== null && x.cm3 < 0) c.loss += 1;
+    }
+    return c;
+  }, [data]);
+
   const filtered = useMemo(() => {
     if (!data) return [];
     const list = data.sku_profitability.filter((s) => {
@@ -92,12 +104,13 @@ export default function ProfitabilityPage() {
 
       <FilterBar value={filter} channels={data.available_channels ?? []} anchorDate={data.period_end || undefined} onChange={setFilter} />
 
-      <div className="rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-xs text-brand-950">
-        <strong>{t("Simple Formula:", "Aasaan Bhasha Mein:")}</strong>{" "}
-        {t(
-          "CM1 = after product cost • CM2 = after shipping & platform fees • CM3 = after ad spend (your REAL pocket profit!). Click any product row below for its full breakdown & minimum price.",
-          "CM1 = sirf samaan ki cost katke • CM2 = delivery & marketplace fee katke • CM3 = ads katke ASLI JEB KI BACHAT! Kisi bhi product pe click karo pura hisaab dekhne ke liye.",
-        )}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs text-slate-700 shadow-card">
+        <span className="font-semibold text-slate-900">{t("Formula:", "Aasaan Formula:")}</span>
+        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">{t("CM1 = − Product Cost", "CM1 = − Samaan Cost")}</span>
+        <span className="text-slate-400" aria-hidden="true">→</span>
+        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">{t("CM2 = − Fees & Shipping", "CM2 = − Fee & Delivery")}</span>
+        <span className="text-slate-400" aria-hidden="true">→</span>
+        <span className="rounded-md bg-brand-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-800">{t("CM3 = − Ads (Real Profit)", "CM3 = − Ads (Asli Munafa)")}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -136,10 +149,10 @@ export default function ProfitabilityPage() {
             <div className="flex flex-wrap gap-1">
               {(
                 [
-                  { k: "all", label: t("All", "Sab"), count: data.sku_profitability.length, cls: "bg-slate-900 text-white" },
-                  { k: "profit", label: t("Profit", "Munafa"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 >= 0).length, cls: "bg-emerald-700 text-white" },
-                  { k: "loss", label: t("Loss", "Ghata"), count: data.sku_profitability.filter((x) => !x.data_quality_flags.includes("UNMATCHED_SKU") && x.cm3 !== null && x.cm3 < 0).length, cls: "bg-red-700 text-white" },
-                  { k: "missing", label: t("Add Cost", "Cost Daalo"), count: data.sku_profitability.filter((x) => x.data_quality_flags.includes("UNMATCHED_SKU")).length, cls: "bg-amber-800 text-white" },
+                  { k: "all", label: t("All", "Sab"), count: counts.all, cls: "bg-slate-900 text-white" },
+                  { k: "profit", label: t("Profit", "Munafa"), count: counts.profit, cls: "bg-emerald-700 text-white" },
+                  { k: "loss", label: t("Loss", "Ghata"), count: counts.loss, cls: "bg-red-700 text-white" },
+                  { k: "missing", label: t("Add Cost", "Cost Daalo"), count: counts.missing, cls: "bg-amber-800 text-white" },
                 ] as const
               ).map((tab) => (
                 <button
