@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, Copy, Download, RotateCcw, Sparkles, UploadCloud } from "lucide-react";
+import { Check, CheckCircle2, Copy, Download, FileSpreadsheet, RotateCcw, Sparkles, UploadCloud, X } from "lucide-react";
 import type { TemplateType, UploadBatch } from "@/types/stockpilot";
 import { emitDataChanged } from "@/lib/events";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -32,7 +32,7 @@ export default function UploadsPage() {
   const [previewLines, setPreviewLines] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "ok" | "warn" | "err"; text: string } | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedHdr, setCopiedHdr] = useState(false);
@@ -88,11 +88,11 @@ export default function UploadsPage() {
       const res = await fetch("/api/uploads", { method: "POST", body: fd });
       const d = await res.json();
       if (!res.ok) {
-        setFeedback(`Upload failed: ${d.error?.message ?? "Unknown error"}`);
+        setFeedback({ tone: "err", text: `Upload failed: ${d.error?.message ?? "Unknown error"}` });
       } else if (d.duplicate_file) {
-        setFeedback(`Duplicate file checksum detected (${d.batch.filename}) — skipped safely to prevent double-counting.`);
+        setFeedback({ tone: "warn", text: `Duplicate file checksum detected (${d.batch.filename}) — skipped safely to prevent double-counting.` });
       } else {
-        setFeedback(`Processed ${d.batch.filename} (${String(d.source_kind ?? "csv").toUpperCase()} • format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.`);
+        setFeedback({ tone: "ok", text: `Processed ${d.batch.filename} (${String(d.source_kind ?? "csv").toUpperCase()} • format: ${d.detected_format}): ${d.batch.valid_rows} imported, ${d.batch.duplicate_rows} deduped, ${d.batch.rejected_rows} rejected, ${d.batch.warning_rows} warnings.` });
       }
       emitDataChanged();
       setFile(null);
@@ -108,7 +108,7 @@ export default function UploadsPage() {
     try {
       await fetch("/api/workspaces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       emitDataChanged();
-      setFeedback(action === "load_demo" ? "Synthetic Indian D2C demo dataset reloaded." : "Workspace cleared. Ready for fresh CSV uploads.");
+      setFeedback({ tone: "ok", text: action === "load_demo" ? "Synthetic Indian D2C demo dataset reloaded." : "Workspace cleared. Ready for fresh CSV uploads." });
       await load();
     } finally {
       setBusy(false);
@@ -147,20 +147,12 @@ export default function UploadsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          { n: "1", tEn: "Pick What File It Is", tHi: "File Ka Type Chuno", dEn: "Orders, Returns, Payouts, Ads, or Product Costs", dHi: "Orders, Returns, Payout, Ads ya Cost list" },
-          { n: "2", tEn: "Drop Excel (.xlsx) or CSV", tHi: "Seedha Excel ya CSV Daalo", dEn: "Amazon, Flipkart, Myntra, Shopify or Tally files work directly", dHi: "Column naam apne aap set ho jayenge!" },
-          { n: "3", tEn: "Duplicate-Safe Import", tHi: "Double Count Ka Dar Nahi", dEn: "Bad rows are explained clearly — valid rows load instantly", dHi: "Galat line alag bata dega, sahi data turant judega" },
-        ].map((st) => (
-          <div key={st.n} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 font-mono text-xs font-bold text-white">{st.n}</span>
-            <div className="text-xs">
-              <div className="font-semibold text-slate-900">{t(st.tEn, st.tHi)}</div>
-              <div className="mt-0.5 text-[11px] text-slate-500">{t(st.dEn, st.dHi)}</div>
-            </div>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs text-slate-700 shadow-card">
+        <span className="inline-flex items-center gap-1.5 font-medium"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 font-mono text-[10px] font-bold text-white">1</span>{t("Pick file type", "File type chuno")}</span>
+        <span className="text-slate-400" aria-hidden="true">→</span>
+        <span className="inline-flex items-center gap-1.5 font-medium"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 font-mono text-[10px] font-bold text-white">2</span>{t("Drop .xlsx or CSV", "Excel ya CSV daalo")}</span>
+        <span className="text-slate-400" aria-hidden="true">→</span>
+        <span className="inline-flex items-center gap-1.5 font-medium"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 font-mono text-[10px] font-bold text-white">3</span>{t("Auto-dedupe & clean import", "Duplicate-safe import")}</span>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -169,13 +161,13 @@ export default function UploadsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="upload-template-type" className="mb-1.5 block text-xs font-medium text-slate-700">Template Type</label>
-                <select id="upload-template-type" value={templateType} onChange={(e) => setTemplateType(e.target.value as TemplateType)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                <select id="upload-template-type" name="template_type" value={templateType} onChange={(e) => setTemplateType(e.target.value as TemplateType)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
                   {TEMPLATES.map((t) => <option key={t.type} value={t.type}>{t.label} ({t.type}_template.csv)</option>)}
                 </select>
               </div>
               <div>
                 <label htmlFor="upload-source-format" className="mb-1.5 block text-xs font-medium text-slate-700">Source Format Mapping</label>
-                <select id="upload-source-format" value={sourceFormat} onChange={(e) => setSourceFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
+                <select id="upload-source-format" name="source_format" value={sourceFormat} onChange={(e) => setSourceFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600">
                   <option value="auto">Auto-detect headers (Recommended)</option>
                   <option value="canonical">StockPilot Canonical Template</option>
                   <option value="amazon">Amazon India Seller Central</option>
@@ -193,10 +185,22 @@ export default function UploadsPage() {
               onDrop={(e) => { e.preventDefault(); setDragging(false); void selectFile(e.dataTransfer.files?.[0] ?? null); }}
               className={`rounded-xl border-2 border-dashed p-5 text-center transition ${dragging ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-slate-50"}`}
             >
-              <UploadCloud className="mx-auto h-6 w-6 text-slate-400" />
-              <p className="mt-2 text-xs text-slate-600">{file ? <strong>{file.name}</strong> : "Drag & drop your CSV or Excel (.xlsx) file here, or browse below"}</p>
+              <UploadCloud className={`mx-auto h-6 w-6 ${dragging ? "text-brand-600" : "text-slate-500"}`} />
+              {file ? (
+                <div className="mx-auto mt-2 inline-flex max-w-full items-center gap-2 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs text-slate-900 shadow-sm">
+                  <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-700" />
+                  <span className="truncate font-semibold">{file.name}</span>
+                  <span className="shrink-0 font-mono text-[10px] text-slate-600">{(file.size / 1024).toFixed(1)} KB</span>
+                  <button type="button" onClick={() => { void selectFile(null); }} aria-label="Remove selected file" className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-slate-600">{t("Drag & drop your CSV or Excel (.xlsx) file here, or browse below", "Apni CSV ya Excel (.xlsx) file yahan drag-drop karo, ya neeche se chuno")}</p>
+              )}
               <input
                 id="upload-file-input"
+                name="upload_file"
                 aria-label="Choose CSV or Excel (.xlsx) file to upload"
                 type="file"
                 accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -229,7 +233,16 @@ export default function UploadsPage() {
               </div>
             )}
 
-            {feedback && <div className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-900">{feedback}</div>}
+            {feedback && (
+              <div role="status" className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                feedback.tone === "err" ? "border-loss-200 bg-loss-50 text-loss-900"
+                  : feedback.tone === "warn" ? "border-warn-200 bg-warn-50 text-warn-900"
+                  : "border-profit-200 bg-profit-50 text-profit-900"
+              }`}>
+                {feedback.tone === "ok" && <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />}
+                <span>{feedback.text}</span>
+              </div>
+            )}
             <button type="submit" disabled={!file || busy} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
               <UploadCloud className="h-4 w-4" />
               {busy ? "Validating & Processing..." : "Validate & Import File"}

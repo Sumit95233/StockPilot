@@ -20,6 +20,8 @@ import { formatChannel, formatINR, formatINRTick } from "@/lib/format";
 
 const axisStyle = { fontSize: 11, fill: "#64748B" };
 
+const toNum = (v: unknown): number => (typeof v === "number" ? v : Number(v ?? 0));
+
 export function WaterfallChart({
   gross,
   discounts,
@@ -59,7 +61,7 @@ export function WaterfallChart({
           <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
-            formatter={(value: number) => [formatINR(value), "Impact"]}
+            formatter={(value) => [formatINR(toNum(value)), "Impact"]}
             contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }}
           />
           <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
@@ -90,7 +92,7 @@ export function TrendAreaChart({ rows }: { rows: DailyTrendRow[] }) {
           <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
-            formatter={(value: number, name: string) => [formatINR(value), name]}
+            formatter={(value, name) => [formatINR(toNum(value)), String(name ?? "")]}
             contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -121,7 +123,7 @@ export function ChannelComparisonChart({ rows }: { rows: ChannelProfitabilityRow
           <YAxis tick={axisStyle} tickFormatter={formatINRTick} axisLine={false} tickLine={false} />
           <ReferenceLine y={0} stroke="#94A3B8" />
           <Tooltip
-            formatter={(value: number, name: string) => [formatINR(value), name]}
+            formatter={(value, name) => [formatINR(toNum(value)), String(name ?? "")]}
             contentStyle={{ borderRadius: 10, borderColor: "#E2E8F0", fontSize: 12 }}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
